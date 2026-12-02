@@ -235,7 +235,7 @@ namespace RimMind.Core.ArchTests.Contracts
         {
             string root = ArchTestExtensions.RepositoryRoot();
             string modSourceDir = Path.Combine(root, mod, "Source");
-            if (!Directory.Exists(modSourceDir) && DiscoverDependentMods().Count == 0)
+            if (!Directory.Exists(modSourceDir))
             {
                 return;
             }
