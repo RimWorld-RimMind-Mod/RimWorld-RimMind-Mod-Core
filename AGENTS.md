@@ -43,7 +43,7 @@ RimMindAPI.Request → IRequestSubmissionService → RequestSubmissionService
 子模组使用 `RimMind.Presentation.Api.RimMindAPI`（含 `Request`、`Context`、`Tools`、`Autonomy`、`GameEvents`、`Providers`、`Agent`、`Agents`、`Memory`、`Extensions`、`UI`）、`RimMindSubmodBase<TSettings>`、Domain 模型和公开 Application 契约。不要访问 `RimMind.Core.Internal`、`RimMindCoreMod.Settings`、组合根或具体队列实现。
 
 - **自治分级治理（`RimMindAPI.Autonomy`）**：按六大内置领域（`EmergencySurvival`、`ResourceMarking`、`WorktableBills`、`BlueprintPlacement`、`HighRiskOperations`、`WorkPriorityModification`，另支持自定义字符串域）与三档级别（`Disabled`、`RequireApproval`、`FullAutonomous`）结合 `ToolManifest.RiskLevel` 进行门控。
-- **游戏事件与 Comp 注入（`RimMindAPI.GameEvents`）**：Core 统一挂载高频 Harmony 钩子（`SkillRecord.Learn`、`AddHediff`、`IncidentWorker.TryExecute`、`Pawn.Kill`、`FloatMenuMakerMap.GetOptions`、`ThingDef.ResolveReferences`）；子模组通过 `RimMindAPI.GameEvents.Subscribe<T>` 与 `RimMindAPI.RegisterHumanlikeComp<T>(ownerModId)` 接入，不重复 patch 相同 RimWorld 入口。
+- **游戏事件与 Comp 注入（`RimMindAPI.GameEvents`）**：Core 统一挂载高频 Harmony 钩子（`SkillRecord.Learn`、`AddHediff`、`IncidentWorker.TryExecute`、`Pawn.Kill`、`FloatMenuMakerMap.GetOptions`、`ThingDef.ResolveReferences`）；子模组通过 `RimMindAPI.GameEvents.Subscribe<T>` 与 `RimMindAPI.GameEvents.RegisterHumanlikeComp<T>(ownerModId)` 接入，不重复 patch 相同 RimWorld 入口。
 - **上下文优先级覆盖**：子模组使用 `ContextProviderDef(..., targetScenario: ...)` 注册场景级覆盖，不得在 Core 中硬编码下游场景白/黑名单；预算限制使用显式 `ContextBudgetLimit` 区分比例与绝对 Token。
 - **Pawn 存活守卫（`RimMindPawnLookup`）**：所有 Pawn 查询须经 `IsActiveSpawnedColonist` / `IsEligibleColonist` / `IsActiveColonyAnimal` 过滤，销毁时调用 `UncachePawn`。
 - **上下文快照与扩展边界**：统一经 `IContextBuilder.BuildSnapshotFromEnvelopeAsync` 构建；不在 Core 装配反思、日规划等下游占位实现。
