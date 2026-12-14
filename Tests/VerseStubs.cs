@@ -627,17 +627,34 @@ namespace Verse
         Undef
     }
 
-    /// <summary>Stub for Verse.Scribe used in test compilation.</summary>
+    /// <summary>Stub for Verse.Scribe used in test compilation (AsyncLocal-isolated for parallel xUnit tests).</summary>
     public static class Scribe
     {
-        public static LoadSaveMode mode = LoadSaveMode.Inactive;
+        private static readonly System.Threading.AsyncLocal<LoadSaveMode> _mode = new();
+        public static LoadSaveMode mode
+        {
+            get => _mode.Value;
+            set => _mode.Value = value;
+        }
     }
 
-    /// <summary>Stub for Verse.Scribe_Values used in test compilation.</summary>
+    /// <summary>Stub for Verse.Scribe_Values used in test compilation (AsyncLocal-isolated for parallel xUnit tests).</summary>
     public static class Scribe_Values
     {
-        public static string? NextString { get; set; }
-        public static string? LastString { get; private set; }
+        private static readonly System.Threading.AsyncLocal<string?> _nextString = new();
+        private static readonly System.Threading.AsyncLocal<string?> _lastString = new();
+
+        public static string? NextString
+        {
+            get => _nextString.Value;
+            set => _nextString.Value = value;
+        }
+
+        public static string? LastString
+        {
+            get => _lastString.Value;
+            private set => _lastString.Value = value;
+        }
 
         public static void Look(ref string value, string label, string defaultValue = "")
         {

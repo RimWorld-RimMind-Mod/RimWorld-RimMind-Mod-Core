@@ -15,24 +15,24 @@ namespace RimMind.Application.Common.Constants
         /// <summary>Core Agent request source ModId.</summary>
         public const string AgentModId = "RimMind.Agent";
 
-        #region Transitional downstream IDs (removed once Stage 2 submodules self-declare OwnerModId)
+        #region Transitional downstream IDs (deprecated: submodules should self-declare OwnerModId)
 
-        [Obsolete("Submodules own their own OwnerModId (e.g. RimMindSubmodBase.OwnerModId); migrate in Stage 2.")]
+        [Obsolete("Submodules should declare their own OwnerModId (or inherit RimMindSubmodBase.OwnerModId).")]
         public const string ActionsModId = "RimMindActions";
 
-        [Obsolete("Submodules own their own OwnerModId (e.g. RimMindSubmodBase.OwnerModId); migrate in Stage 2.")]
+        [Obsolete("Submodules should declare their own OwnerModId (or inherit RimMindSubmodBase.OwnerModId).")]
         public const string AdvisorModId = "RimMindAdvisor";
 
-        [Obsolete("Submodules own their own OwnerModId (e.g. RimMindSubmodBase.OwnerModId); migrate in Stage 2.")]
+        [Obsolete("Submodules should declare their own OwnerModId (or inherit RimMindSubmodBase.OwnerModId).")]
         public const string DialogueModId = "RimMindDialogue";
 
-        [Obsolete("Submodules own their own OwnerModId (e.g. RimMindSubmodBase.OwnerModId); migrate in Stage 2.")]
+        [Obsolete("Submodules should declare their own OwnerModId (or inherit RimMindSubmodBase.OwnerModId).")]
         public const string MemoryModId = "RimMindMemory";
 
-        [Obsolete("Submodules own their own OwnerModId (e.g. RimMindSubmodBase.OwnerModId); migrate in Stage 2.")]
+        [Obsolete("Submodules should declare their own OwnerModId (or inherit RimMindSubmodBase.OwnerModId).")]
         public const string PersonalityModId = "RimMindPersonality";
 
-        [Obsolete("Submodules own their own OwnerModId (e.g. RimMindSubmodBase.OwnerModId); migrate in Stage 2.")]
+        [Obsolete("Submodules should declare their own OwnerModId (or inherit RimMindSubmodBase.OwnerModId).")]
         public const string StorytellerModId = "RimMindStoryteller";
 
         #endregion

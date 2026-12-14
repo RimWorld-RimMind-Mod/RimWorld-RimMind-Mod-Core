@@ -26,10 +26,10 @@ RimMind is an enterprise-grade, AI-powered RimWorld mod suite. Integrated with L
 [tr][th]Mod[/th][th]Responsibility[/th][th]Dependencies[/th][th]GitHub[/th][/tr]
 [tr][td][b]RimMind-Core[/b][/td][td]LLM runtime, 4-Zone context engine, async queue, ToolCall registry &amp; F8 Hub[/td][td]Harmony[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Core]Link[/url][/td][/tr]
 [tr][td]RimMind-Actions[/td][td]Composite ToolCall mechanisms, battlefield triage &amp; autonomous construction[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Actions]Link[/url][/td][/tr]
-[tr][td]RimMind-Advisor[/td][td]Colonist self-reflective advice cards, 5-domain autonomy &amp; player approval[/td][td]Core, Actions[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Advisor]Link[/url][/td][/tr]
+[tr][td]RimMind-Advisor[/td][td]Colonist self-reflective advice cards, 6-domain autonomy &amp; player approval[/td][td]Core, Actions[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Advisor]Link[/url][/td][/tr]
 [tr][td]RimMind-Dialogue[/td][td]Contextual spoken dialogue via express_dialogue ToolCall &amp; speech bubbles[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Dialogue]Link[/url][/td][/tr]
 [tr][td]RimMind-Memory[/td][td]3-Tier cognitive memory hierarchy, work aggregation &amp; temporal decay[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Memory]Link[/url][/td][/tr]
-[tr][td]RimMind-Personality[/td][td]Big-Five psychological profiles, dawn monologues &amp; dynamic mood thoughts[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Personality]Link[/url][/td][/tr]
+[tr][td]RimMind-Personality[/td][td]Trait &amp; backstory personality profiles, wakeup/dusk monologues &amp; dynamic mood thoughts[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Personality]Link[/url][/td][/tr]
 [tr][td]RimMind-Storyteller[/td][td]AI Story Director, dramatic tension curve, chained arcs &amp; Storyteller Altar[/td][td]Core, Memory[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Storyteller]Link[/url][/td][/tr]
 [tr][td]RimMind-Extension-ModelService[/td][td]Multi-provider routing, Anthropic KV cache, local gateways &amp; load balancing[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Extension-ModelService]Link[/url][/td][/tr]
 [tr][td]RimMind-Bridge-RimChat[/td][td]RimChat compatibility bridge: dialogue/action mutual exclusion &amp; context sync[/td][td]Core, RimChat[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Bridge-RimChat]Link[/url][/td][/tr]
@@ -48,7 +48,7 @@ RimMind is an enterprise-grade, AI-powered RimWorld mod suite. Integrated with L
 [*][b]4-Zone KV-Cache Context Orchestrator[/b] - Automatically packages game state (pawn mood, health, skills, gear, colony wealth, threat levels, seasons, weather) across hierarchical L0 to L5 layers with 80%+ prefix cache hit efficiency.
 [*][b]Asynchronous Priority Request Queue[/b] - Non-blocking background HTTP dispatching with priority scheduling, per-feature cooldowns, exponential retry backoff, circuit breaker protection, and main-thread callback marshaling.
 [*][b]Native ToolCall Registry &amp; Progressive Discovery[/b] - Type-safe function calling with on-demand [code]query_tool_help[/code] schema inspection, eliminating raw JSON leakage and markdown hallucinations.
-[*][b]Three-Tier Agent Autonomy Governance[/b] - Fine-grained action gating across 5 domains ([i]Survival, Work, Social, Colony, Governance[/i]) and 3 autonomy levels ([i]Auto, AutoWithNotify, RecommendOnly[/i]).
+[*][b]Tri-State Agent Autonomy Governance[/b] - Fine-grained action gating across 6 domains ([i]EmergencySurvival, ResourceMarking, WorktableBills, BlueprintPlacement, HighRiskOperations, WorkPriorityModification[/i]) and 3 autonomy levels ([i]Disabled, RequireApproval, FullAutonomous[/i]).
 [*][b]Pawn Liveness &amp; Lifecycle Guard[/b] - Strict [code]RimMindPawnLookup[/code] validation ensuring dead, kidnapped, off-map, or imprisoned pawns never trigger ghost LLM requests.
 [*][b]F8 Central Debug &amp; Inspection Hub[/b] - Press [b]F8[/b] in-game to run live API latency pings, inspect Zone 1 to 4 prompt payloads, monitor KV-cache hit rates, and manage queues in real time.
 [/list]
@@ -56,11 +56,11 @@ RimMind is an enterprise-grade, AI-powered RimWorld mod suite. Integrated with L
 [h2]Supported API Endpoints[/h2]
 [table]
 [tr][th]Service[/th][th]Endpoint[/th][th]Description[/th][/tr]
-[tr][td]DeepSeek[/td][td]https://api.deepseek.com/v1[/td][td]Recommended: deepseek-flash / deepseek-v4-pro (high intelligence &amp; low cost)[/td][/tr]
+[tr][td]DeepSeek[/td][td]https://api.deepseek.com/v1[/td][td]Recommended: deepseek-chat / deepseek-reasoner (high intelligence &amp; low cost)[/td][/tr]
 [tr][td]OpenAI[/td][td]https://api.openai.com/v1[/td][td]Models such as gpt-4o-mini and gpt-4o[/td][/tr]
 [tr][td]Ollama / vLLM (Local)[/td][td]http://localhost:11434/v1[/td][td]Self-hosted local models (qwen2.5:7b, llama3.1:8b) with serial queue mode[/td][/tr]
 [tr][td]Player2[/td][td]Auto-detected / Remote API[/td][td]Player2 local client application or cloud API[/td][/tr]
-[tr][td]Extension: ModelService[/td][td]Multi-Node / Failover[/td][td]Anthropic Claude, OpenCode Go, Codex/Sub2API/NewAPI local gateways[/td][/tr]
+[tr][td]Extension: ModelService[/td][td]Multi-Node / Failover[/td][td]Anthropic Claude and compatible multi-provider gateways[/td][/tr]
 [/table]
 
 [h2]Frequently Asked Questions[/h2]
@@ -71,7 +71,7 @@ A: No. All network I/O and prompt serialization run on background threads, and h
 A: Yes. API Keys are stored locally in your RimWorld config folder and are never logged or transmitted anywhere except your configured LLM endpoint.
 
 [b]Q: Which models are recommended?[/b]
-A: [code]deepseek-flash[/code], [code]deepseek-v4-pro[/code], and [code]gpt-4o-mini[/code] offer the best balance of speed, tool-calling accuracy, and KV-cache cost savings.
+A: [code]deepseek-chat[/code], [code]deepseek-reasoner[/code], and [code]gpt-4o-mini[/code] offer the best balance of speed, tool-calling accuracy, and KV-cache cost savings.
 
 [h2]Acknowledgements &amp; References[/h2]
 Special thanks to RimTalk, RimTalk-ExpandActions, RimTalk-ExpandMemory, RimChat, NewRatkin, and Vanilla Expanded Framework for technical inspiration during development.</description>

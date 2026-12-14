@@ -363,7 +363,7 @@ namespace RimMind.Infrastructure.UI.DebugActions
 
             // =========================================================================
             // Scene 6: 06-personality-agents.jpg (RimMind-Personality)
-            // Agents Page with Big-Five Personality & Dawn Skygaze Thought
+            // Agents Page with Trait/Backstory Personality & Wakeup Skygaze Thought
             // =========================================================================
             Log.Message("[RimMind-Core] Staging Scene 6: 06-personality-agents.jpg...");
             var hubAgents = new Window_RimMindHub("agents", colonist1);
