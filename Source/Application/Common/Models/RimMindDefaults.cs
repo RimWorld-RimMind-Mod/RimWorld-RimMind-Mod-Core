@@ -59,6 +59,12 @@ namespace RimMind.Application.Common.Models
         /// <summary>Default context budget ratio (fraction of total budget used for context).</summary>
         public const float DefaultContextBudget = 0.6f;
 
+        /// <summary>Minimum allowed context budget ratio.</summary>
+        public const float MinContextBudgetRatio = 0.3f;
+
+        /// <summary>Maximum allowed context budget ratio.</summary>
+        public const float MaxContextBudgetRatio = 1.0f;
+
         /// <summary>Default total token budget for context orchestration.</summary>
         public const int DefaultTotalBudget = 4000;
 

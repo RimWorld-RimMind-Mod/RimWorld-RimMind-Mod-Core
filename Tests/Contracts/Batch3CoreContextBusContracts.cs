@@ -156,7 +156,7 @@ namespace RimMind.Tests.Contracts
                     var keys = new List<KeyMeta> { l0Key, highOpt, lowOpt };
 
                     var pawnACtx = new ScoringContext { Scenario = "dialogue", NpcId = "pawn-A", NowTicks = 1000 };
-                    var allocA = scheduler.ScheduleWithContext(keys, pawnACtx, budget: 180f);
+                    var allocA = scheduler.ScheduleWithContext(keys, pawnACtx, ContextBudgetLimit.FromTokens(180f));
 
                     // Shared KeyMeta instances must not be mutated
                     Assert.Equal(0, highOpt.LastIncludedTick);
@@ -171,8 +171,8 @@ namespace RimMind.Tests.Contracts
                     // Pawn B at tick 1100 does not suffer Pawn A's cooldown penalty on high_opt
                     var pawnBCtx = new ScoringContext { Scenario = "dialogue", NpcId = "pawn-B", NowTicks = 1100 };
                     var pawnAAgainCtx = new ScoringContext { Scenario = "dialogue", NpcId = "pawn-A", NowTicks = 1100 };
-                    var allocB = scheduler.ScheduleWithContext(keys, pawnBCtx, budget: 500f);
-                    var allocAAgain = scheduler.ScheduleWithContext(keys, pawnAAgainCtx, budget: 500f);
+                    var allocB = scheduler.ScheduleWithContext(keys, pawnBCtx, ContextBudgetLimit.FromTokens(500f));
+                    var allocAAgain = scheduler.ScheduleWithContext(keys, pawnAAgainCtx, ContextBudgetLimit.FromTokens(500f));
                     Assert.True(allocB.KeyScores["high_opt"] > allocAAgain.KeyScores["high_opt"]);
 
                     return Task.CompletedTask;

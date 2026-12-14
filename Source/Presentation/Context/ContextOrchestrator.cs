@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -46,8 +47,10 @@ namespace RimMind.Presentation.Context
             bool IsMonologue
         );
 
-        private bool _needsFullRebuild = true;
-        private bool _disposed;
+        private int _globalResetGeneration;
+        private readonly ConcurrentDictionary<string, int> _npcResetGenerations = new(StringComparer.Ordinal);
+        private readonly ConcurrentDictionary<string, byte> _npcPendingFullRebuild = new(StringComparer.Ordinal);
+        private volatile bool _disposed;
 
         private readonly IHistoryManager _historyManager;
         private readonly INpcManagerAccessor _npcManagers;
@@ -170,11 +173,10 @@ namespace RimMind.Presentation.Context
             string l0CacheKey = $"{ctx.NpcId}_{scenario}";
             _buildServices.CacheManager.TouchCache(l0CacheKey);
 
-            if (_needsFullRebuild)
+            if (ConsumeFullRebuildFlag(ctx.NpcId))
             {
                 _buildServices.DiffTracker.RemoveNpcKeyLastValues(ctx.NpcId);
                 _buildServices.DiffTracker.ClearNpcDiffs(ctx.NpcId);
-                _needsFullRebuild = false;
             }
 
             var snapshot = new ContextSnapshot
@@ -353,7 +355,10 @@ namespace RimMind.Presentation.Context
                 Query = ctx.CurrentQuery,
                 UserPinnedKeys = new HashSet<string>()
             };
-            var schedule = _buildServices.BudgetScheduler.ScheduleWithContext(filteredKeys, sctx, budget);
+            var schedule = _buildServices.BudgetScheduler.ScheduleWithContext(
+                filteredKeys,
+                sctx,
+                ContextBudgetLimit.FromRatio(budget));
 
             return (schedule, filteredKeys, budget);
         }
@@ -505,17 +510,50 @@ namespace RimMind.Presentation.Context
             return (int)(other / TokenEstimateOther + cjk / TokenEstimateCjk + TokenEstimateOverhead);
         }
 
+        private bool ConsumeFullRebuildFlag(string npcId)
+        {
+            bool explicitRebuild = _npcPendingFullRebuild.TryRemove(npcId, out _);
+            int currentGen = Volatile.Read(ref _globalResetGeneration);
+
+            if (_npcResetGenerations.TryGetValue(npcId, out int seenGen))
+            {
+                if (seenGen != currentGen)
+                {
+                    _npcResetGenerations[npcId] = currentGen;
+                    return true;
+                }
+                return explicitRebuild;
+            }
+
+            _npcResetGenerations.TryAdd(npcId, currentGen);
+            return true;
+        }
+
         public int GetL0CacheCount() => _buildServices.CacheManager.GetL0CacheCount();
         public int GetL1BlockCacheCount() => _buildServices.CacheManager.GetL1BlockCacheCount();
         public int GetDiffStoreCount() => _buildServices.DiffTracker.GetDiffStoreCount();
         public int GetEmbedCacheCount() => _buildServices.CacheManager.GetEmbedCacheCount();
-        public void ResetCaches() { _buildServices.CacheManager.Reset(); _buildServices.DiffTracker.Reset(); _needsFullRebuild = true; }
+        public void ResetCaches()
+        {
+            _buildServices.CacheManager.Reset();
+            _buildServices.DiffTracker.Reset();
+            _npcPendingFullRebuild.Clear();
+            Interlocked.Increment(ref _globalResetGeneration);
+        }
         public void TouchCache(string cacheKey) => _buildServices.CacheManager.TouchCache(cacheKey);
         public void RemoveL0CacheForNpc(string npcId) => _buildServices.CacheManager.RemoveL0CacheForNpc(npcId);
         public void InvalidateLayer(string npcId, ContextLayer layer) => _buildServices.CacheManager.InvalidateLayer(npcId, layer);
         public void InvalidateKey(string npcId, string key) => _buildServices.CacheManager.InvalidateKey(npcId, key);
         public void UpdateBaseline(string npcId) { _buildServices.CacheManager.UpdateBaseline(npcId); if (_buildServices.DiffTracker.TryGetDiffStore(npcId, out var diffs)) diffs.Clear(); }
-        public void InvalidateNpc(string npcId) { _buildServices.CacheManager.InvalidateNpc(npcId); _providerCache?.InvalidateNpc(npcId); _buildServices.DiffTracker.ClearNpcDiffs(npcId); _buildServices.DiffTracker.RemoveNpcKeyLastValues(npcId); _historyManager.ClearHistory(npcId); _needsFullRebuild = true; }
+        public void InvalidateNpc(string npcId)
+        {
+            _buildServices.CacheManager.InvalidateNpc(npcId);
+            _providerCache?.InvalidateNpc(npcId);
+            _buildServices.DiffTracker.ClearNpcDiffs(npcId);
+            _buildServices.DiffTracker.RemoveNpcKeyLastValues(npcId);
+            _historyManager.ClearHistory(npcId);
+            _npcPendingFullRebuild[npcId] = 1;
+        }
         public IBudgetScheduler? GetScheduler() => _buildServices.BudgetScheduler;
         public EmbeddingSnapshotStore? GetEmbeddingSnapshotStore() => _embeddingSnapshotStore;
         public void Dispose() { _disposed = true; }

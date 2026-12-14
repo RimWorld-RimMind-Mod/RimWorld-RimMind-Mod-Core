@@ -136,7 +136,7 @@ namespace RimMind.Application.Features.Flywheel
                 case "DemoteThreshold":
                     return Math.Max(0f, Math.Min(1f, value));
                 case "ContextBudget":
-                    return Math.Max(0.3f, Math.Min(2f, value));
+                    return Math.Max(RimMindDefaults.MinContextBudgetRatio, Math.Min(RimMindDefaults.MaxContextBudgetRatio, value));
                 default:
                     return value;
             }

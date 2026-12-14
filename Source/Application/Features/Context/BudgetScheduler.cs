@@ -14,6 +14,7 @@ namespace RimMind.Application.Features.Context
     {
         private const float DefaultTokensPerKey = 100f;
         private const int MaxTrackedCooldownEntries = 2048;
+        private static readonly double Ln2 = Math.Log(2.0);
 
         private BudgetSchedulerConfig _config = new BudgetSchedulerConfig();
         private readonly IRelevanceTable? _relevanceTable;
@@ -32,7 +33,7 @@ namespace RimMind.Application.Features.Context
 
         public BudgetSchedulerConfig Config => _config;
 
-        public BudgetAllocation Schedule(List<KeyMeta> keys, string scenarioId, float budget, string? currentQuery)
+        public BudgetAllocation Schedule(List<KeyMeta> keys, string scenarioId, ContextBudgetLimit budget, string? currentQuery)
         {
             int nowTicks = _tickProvider?.TicksGame ?? 0;
             var sctx = new ScoringContext
@@ -50,7 +51,7 @@ namespace RimMind.Application.Features.Context
         /// Computes per-call scores into <see cref="BudgetAllocation.KeyScores"/> and tracks cooldown ticks
         /// per (scenario, npcId, key) without mutating shared <see cref="KeyMeta"/> instances.
         /// </summary>
-        public BudgetAllocation ScheduleWithContext(List<KeyMeta> keys, ScoringContext sctx, float budget)
+        public BudgetAllocation ScheduleWithContext(List<KeyMeta> keys, ScoringContext sctx, ContextBudgetLimit budget)
         {
             var result = new BudgetAllocation();
             if (keys == null || keys.Count == 0) return result;
@@ -66,14 +67,13 @@ namespace RimMind.Application.Features.Context
                 totalWeight += Math.Max(0, score);
             }
 
-            if (totalWeight <= 0) return result;
-
             scored.Sort((a, b) => b.score.CompareTo(a.score));
 
             float tokenBudget = ResolveTokenBudget(scored, budget);
             float usedTokens = 0f;
 
-            // First pass: always include essential keys (L0_Static and user-pinned keys)
+            // First pass: always include essential keys (L0_Static and user-pinned keys),
+            // even when all scores are <= 0.
             foreach (var (key, _) in scored)
             {
                 if (!IsEssentialKey(key, sctx)) continue;
@@ -82,10 +82,13 @@ namespace RimMind.Application.Features.Context
                 RecordIncludedTick(sctx, key.Key);
             }
 
+            if (totalWeight <= 0f) return result;
+
             // Second pass: include highest-scoring optional keys within token budget
-            foreach (var (key, _) in scored)
+            foreach (var (key, score) in scored)
             {
                 if (IsEssentialKey(key, sctx)) continue;
+                if (score <= 0f) continue;
                 float estimatedTokens = EstimateKeyTokens(key);
                 if (tokenBudget < float.MaxValue && usedTokens + estimatedTokens > tokenBudget)
                 {
@@ -144,8 +147,9 @@ namespace RimMind.Application.Features.Context
         {
             if (key.LastUpdatedTick <= 0) return 0.5f;  // unknown -> neutral
             int age = nowTicks - key.LastUpdatedTick;
-            if (age < 0) return 1f;  // future tick -> treat as fresh
-            return (float)Math.Exp(-age / (float)_config.RecencyHalflife);
+            if (age <= 0) return 1f;  // current or future tick -> fresh
+            if (_config.RecencyHalflife <= 0) return 0f;
+            return (float)Math.Exp(-Ln2 * age / _config.RecencyHalflife);
         }
 
         private float ComputeCooldownPenalty(ScoringContext sctx, KeyMeta key)
@@ -187,25 +191,40 @@ namespace RimMind.Application.Features.Context
             return key.CurrentE > 0f ? key.CurrentE : DefaultTokensPerKey;
         }
 
-        private static float ResolveTokenBudget(List<(KeyMeta key, float score)> scored, float budget)
+        internal static float ResolveTokenBudget(List<(KeyMeta key, float score)> scored, ContextBudgetLimit budget)
         {
-            if (budget <= 0f) return float.MaxValue;
-            if (budget > 1.0f) return budget;
-
-            bool hasExplicitEstimates = false;
-            float totalEstimated = 0f;
-            foreach (var (key, _) in scored)
+            switch (budget.Unit)
             {
-                if (key.CurrentE > 0f) hasExplicitEstimates = true;
-                totalEstimated += EstimateKeyTokens(key);
-            }
+                case ContextBudgetUnit.Unlimited:
+                    return float.MaxValue;
+                case ContextBudgetUnit.Tokens:
+                    return budget.Value;
+                case ContextBudgetUnit.Ratio:
+                {
+                    float totalBudgetTokens = budget.Value * RimMindDefaults.DefaultTotalBudget;
+                    if (budget.Value > 1.0f)
+                    {
+                        return totalBudgetTokens;
+                    }
 
-            if (hasExplicitEstimates)
-            {
-                return Math.Min(budget * RimMindDefaults.DefaultTotalBudget, totalEstimated * budget);
-            }
+                    bool hasExplicitEstimates = false;
+                    float totalEstimated = 0f;
+                    foreach (var (key, _) in scored)
+                    {
+                        if (key.CurrentE > 0f) hasExplicitEstimates = true;
+                        totalEstimated += EstimateKeyTokens(key);
+                    }
 
-            return budget * RimMindDefaults.DefaultTotalBudget;
+                    if (hasExplicitEstimates)
+                    {
+                        return Math.Min(totalBudgetTokens, totalEstimated * budget.Value);
+                    }
+
+                    return totalBudgetTokens;
+                }
+                default:
+                    return float.MaxValue;
+            }
         }
 
         private float GetFeedbackScore(string scenario, KeyMeta key)
