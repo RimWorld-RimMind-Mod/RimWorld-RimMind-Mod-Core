@@ -7,8 +7,9 @@ Start at `../AICoreDebugActions.cs`. It keeps the stable class entry; responsibi
 - `AICoreDebugActions.Requests.cs`: connection, request trace, queue, and settings diagnostics.
 - `AICoreDebugActions.ContextAndAgents.cs`: context, registries, learning state, AgentBus, history, and NPC diagnostics.
 - `AICoreDebugActions.Windows.cs`: window entry points and UI layout inspection.
-- `AICoreDebugActions.Autotests.cs`: game-side H2, P, K, L, and layout checks.
 - `AICoreDebugActions.UiCapture.cs`: opt-in real-game page captures. `../Layout/UiCaptureRunner.cs` owns the temporary windows, `UiCaptureScenes.cs` selects production drawers, and `UiCaptureSequence.cs` gates frame evidence. Workflow: root `docs/02-how-to/ui-capture.md`.
+
+In-game QA, playthrough, and showcase runners (`TenDayPlaythroughRunner`, `BehaviorAutotestRunner`, `ShowcaseSceneCaptureRunner`, `PlaythroughPlayerSimulation`, `AICoreDebugActions.Autotests`) live in the optional dev-only `DevHarness/` project (`RimMindDevHarness.csproj`) and are not compiled into shipping `2_RimMindCore.dll`.
 
 ## Flow
 

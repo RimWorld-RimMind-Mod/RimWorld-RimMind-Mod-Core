@@ -261,21 +261,21 @@ namespace RimMind.Infrastructure.UI
             LayoutAutotestEvaluation? layoutEval = null;
             try
             {
-                var (h2Pass, h2Fail) = RimMindCoreDebugActions.RunH2EquivalenceCore();
+                var (h2Pass, h2Fail) = RimMindDevHarnessDebugActions.RunH2EquivalenceCore();
                 result.Details.Add($"TestH2ActionsEquivalence executed (pass={h2Pass}, fail={h2Fail})");
                 if (h2Fail > 0)
                     throw new InvalidOperationException($"H2 Actions Equivalence had {h2Fail} failures.");
 
-                RimMindCoreDebugActions.TestPVisibilityEntrypoints();
+                RimMindDevHarnessDebugActions.TestPVisibilityEntrypoints();
                 result.Details.Add("TestPVisibilityEntrypoints executed");
 
-                RimMindCoreDebugActions.TestKUnifiedRequest();
+                RimMindDevHarnessDebugActions.TestKUnifiedRequest();
                 result.Details.Add("TestKUnifiedRequest executed");
 
-                RimMindCoreDebugActions.TestLContextEvolution();
+                RimMindDevHarnessDebugActions.TestLContextEvolution();
                 result.Details.Add("TestLContextEvolution executed");
 
-                RimMindCoreDebugActions.RunUiLayoutConflictCheck(ev => layoutEval = ev);
+                RimMindDevHarnessDebugActions.RunUiLayoutConflictCheck(ev => layoutEval = ev);
             }
             catch (Exception ex)
             {

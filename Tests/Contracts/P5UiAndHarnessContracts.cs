@@ -160,7 +160,7 @@ namespace RimMind.Tests.Contracts
             ContractCaseRunner.Run(
                 ("TenDayPlaythroughRunner does not contain fabricated prompts, fallback generators, scripted base building, or survival cheats", () =>
                 {
-                    string runnerSource = ReadSource("Infrastructure/UI/DebugActions/TenDayPlaythroughRunner.cs");
+                    string runnerSource = ReadDevHarness("TenDayPlaythroughRunner.cs");
 
                     Assert.DoesNotContain("GenerateDynamicMorningThoughtFallback", runnerSource, StringComparison.Ordinal);
                     Assert.DoesNotContain("GenerateDynamicSocialDialogueFallback", runnerSource, StringComparison.Ordinal);
@@ -175,7 +175,7 @@ namespace RimMind.Tests.Contracts
                 }),
                 ("TenDayPlaythroughRunner does not hardcode mcocdaa.RimMindMemory package check", () =>
                 {
-                    string runnerSource = ReadSource("Infrastructure/UI/DebugActions/TenDayPlaythroughRunner.cs");
+                    string runnerSource = ReadDevHarness("TenDayPlaythroughRunner.cs");
 
                     Assert.DoesNotContain("mcocdaa.RimMindMemory", runnerSource, StringComparison.OrdinalIgnoreCase);
                 }));
@@ -194,6 +194,9 @@ namespace RimMind.Tests.Contracts
             {
             }
         }
+
+        private static string ReadDevHarness(string relativePath) =>
+            File.ReadAllText(Path.Combine(CoreRoot(), "DevHarness", relativePath.Replace('/', Path.DirectorySeparatorChar)));
 
         private static string ReadSource(string relativePath) =>
             File.ReadAllText(Path.Combine(CoreRoot(), "Source", relativePath.Replace('/', Path.DirectorySeparatorChar)));

@@ -21,7 +21,7 @@ using Verse;
 
 namespace RimMind.Infrastructure.UI
 {
-    public static partial class RimMindCoreDebugActions
+    public static class RimMindDevHarnessDebugActions
     {
         [DebugAction("Autotests", "Test H2 Actions Equivalence", actionType = DebugActionType.Action)]
         public static void TestH2ActionsEquivalence() => RunH2EquivalenceCore();

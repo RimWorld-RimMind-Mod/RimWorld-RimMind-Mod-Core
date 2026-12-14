@@ -20,7 +20,7 @@ namespace RimMind.Core.ArchTests.Contracts
             string sourceRoot = ArchTestExtensions.RequireSourceDirectory();
 
             ContractCaseRunner.Run(
-                ("no vendor literals outside concrete client adapters and dev harnesses", () =>
+                ("no vendor literals outside concrete client adapters", () =>
                 {
                     string[] forbiddenVendors =
                     {
@@ -79,15 +79,12 @@ namespace RimMind.Core.ArchTests.Contracts
                     Assert.DoesNotContain("\"pawn.work\"", code, StringComparison.OrdinalIgnoreCase);
                     Assert.Contains("IMechanismAutonomyMetadata", code, StringComparison.Ordinal);
                 }),
-                ("Core production code contains zero hardcoded Actions tool prefixes outside dev debug harnesses", () =>
+                ("Core production code contains zero hardcoded Actions tool prefixes", () =>
                 {
                     var violations = new List<string>();
                     foreach (string path in ArchTestExtensions.SourceFiles(sourceRoot))
                     {
                         string rel = Path.GetRelativePath(sourceRoot, path).Replace('\\', '/');
-                        if (rel.StartsWith("Infrastructure/UI/DebugActions/", StringComparison.OrdinalIgnoreCase))
-                            continue;
-
                         string code = ArchTestExtensions.StripComments(File.ReadAllText(path));
                         if (code.IndexOf("actions_", StringComparison.OrdinalIgnoreCase) >= 0)
                         {
@@ -174,8 +171,7 @@ namespace RimMind.Core.ArchTests.Contracts
         private static bool IsAllowedVendorAdapterPath(string relativeSlashPath)
         {
             return relativeSlashPath.StartsWith("Infrastructure/Services/Clients/OpenAI/", StringComparison.OrdinalIgnoreCase)
-                || relativeSlashPath.StartsWith("Infrastructure/Services/Clients/Player2/", StringComparison.OrdinalIgnoreCase)
-                || relativeSlashPath.StartsWith("Infrastructure/UI/DebugActions/", StringComparison.OrdinalIgnoreCase);
+                || relativeSlashPath.StartsWith("Infrastructure/Services/Clients/Player2/", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="RimMindCore.Integration.Tests" />
+    <InternalsVisibleTo Include="RimMindDevHarness" />
   </ItemGroup>
 
 </Project>
