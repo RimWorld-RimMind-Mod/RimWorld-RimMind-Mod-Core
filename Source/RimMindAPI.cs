@@ -48,6 +48,9 @@ namespace RimMind.Presentation.Api
 
         public static IExtensionRegistry<T> Extensions<T>() where T : class, IExtension => Ext.Get<T>();
         public static void RegisterParameterTuner(IParameterTuner tuner) => Ext.RegisterParameterTuner(tuner);
+        public static void RegisterHumanlikeComp<TCompProperties>(string ownerModId)
+            where TCompProperties : class, new()
+            => GameEvents.RegisterHumanlikeComp<TCompProperties>(ownerModId);
 
         internal static IHistoryManager GetHistoryManager() => Settings.GetHistoryManager();
         internal static IBudgetScheduler? GetContextScheduler() => Settings.GetContextScheduler();

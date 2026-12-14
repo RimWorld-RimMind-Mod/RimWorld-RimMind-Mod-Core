@@ -71,6 +71,8 @@
     <Compile Include="../Source/Infrastructure/UI/Framework/RimMindTableDrawer.cs" />
     <Compile Include="../Source/Infrastructure/UI/NpcSyncStateStore.cs" />
     <Compile Include="../Source/Presentation/UI/Framework/*.cs" />
+    <Compile Include="../Source/Presentation/Settings/ISettingsTab.cs" />
+    <Compile Include="../Source/Presentation/Settings/SubmodSettingsTabMatcher.cs" />
     <Compile Include="../Source/Presentation/Settings/IProviderSettingsDrawer.cs" />
     <Compile Include="../Source/Presentation/UI/SettingsUIDrawer.cs" />
     <Compile Include="../Source/Presentation/UI/IBioTabBadgeProvider.cs" />

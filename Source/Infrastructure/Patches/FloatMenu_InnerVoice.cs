@@ -3,6 +3,7 @@ using HarmonyLib;
 using RimMind.Application.Common.Interfaces.Agent;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Application.Common.Models.Agent;
+using RimMind.Application.Features.GameEvents;
 using RimMind.Infrastructure.UI;
 using RimMind.Presentation.Api;
 using RimMind.Presentation.Runtime.Services;
@@ -27,6 +28,18 @@ namespace RimMind.Infrastructure.Patches
         {
             Pawn? pawn = (selectedPawns is { Count: 1 }) ? selectedPawns[0] : null;
             TryAddInnerVoiceOption(pawn, __result);
+
+            if (pawn != null && __result != null)
+            {
+                RimMindAPI.GameEvents.Publish(new FloatMenuOptionsGameEvent(
+                    SelectedPawnId: pawn.thingIDNumber,
+                    ClickX: clickPos.x,
+                    ClickY: clickPos.y,
+                    ClickZ: clickPos.z,
+                    SelectedPawnRef: pawn,
+                    OptionsRef: __result,
+                    ContextRef: context));
+            }
         }
 
         private static void TryAddInnerVoiceOption(Pawn? pawn, List<FloatMenuOption> opts)
