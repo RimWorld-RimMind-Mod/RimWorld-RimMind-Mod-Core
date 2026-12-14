@@ -51,6 +51,7 @@ namespace RimMind.Tests.Contracts
                     var table = new RelevanceTableImpl();
                     table.RegisterCoreRelevance();
 
+                    const string testDialogueOwner = "TestDialogueMod";
                     ScenarioRegistry.Register(new ScenarioDescriptor
                     {
                         Id = ScenarioIds.Dialogue,
@@ -58,7 +59,7 @@ namespace RimMind.Tests.Contracts
                         Description = "Module Dialogue Scenario",
                         DefaultBudget = 0.65f,
                         L4Mode = L4Mode.BudgetControlled,
-                        OwnerModId = RimMindOwnerConsts.DialogueModId,
+                        OwnerModId = testDialogueOwner,
                         RelevanceWeights = new Dictionary<string, float>
                         {
                             ["dialogue_relation"] = 0.95f,
@@ -72,7 +73,7 @@ namespace RimMind.Tests.Contracts
                     var meta = ScenarioRegistry.Get(ScenarioIds.Dialogue);
                     Assert.NotNull(meta);
                     Assert.Equal(12, meta!.DefaultBaseRounds);
-                    Assert.Equal(RimMindOwnerConsts.DialogueModId, meta.OwnerModId);
+                    Assert.Equal(testDialogueOwner, meta.OwnerModId);
                     Assert.Equal(0.95f, table.GetRelevance(ScenarioIds.Dialogue, "dialogue_relation"));
                     Assert.Equal(0.91f, table.GetRelevance(ScenarioIds.Dialogue, "mood"));
                     // Core fallback key not overridden by module remains available.

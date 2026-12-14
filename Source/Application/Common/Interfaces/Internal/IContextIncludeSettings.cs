@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace RimMind.Application.Common.Interfaces.Internal
 {
     /// <summary>
@@ -51,10 +53,13 @@ namespace RimMind.Application.Common.Interfaces.Internal
     }
 
     /// <summary>
-    /// Composite interface combining all include settings sub-interfaces.
-    /// Maintains backward compatibility with existing code.
+    /// Composite interface combining key-set context filtering with backward-compatible
+    /// typed accessors backed by <see cref="DisabledKeys"/>.
     /// </summary>
     public interface IContextIncludeSettings : IPawnIncludeSettings, IMapIncludeSettings, IColonyIncludeSettings
     {
+        IReadOnlyCollection<string> DisabledKeys { get; }
+        bool IsKeyEnabled(string key);
+        void SetKeyEnabled(string key, bool enabled);
     }
 }

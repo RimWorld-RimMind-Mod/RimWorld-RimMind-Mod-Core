@@ -27,7 +27,7 @@ namespace RimMind.Application.Features.Context
         private const int SweepIntervalTicks = 600;
         private int _lastSweepTicks;
 
-        private readonly record struct CacheKey(string Key, CacheScope Scope, string ScopeIdentity);
+        private readonly record struct CacheKey(string Key, CacheScope Scope, string ScopeIdentity, string TargetScenario);
 
         private readonly record struct CacheEntry(string? Value, int ComputedAtTicks, int StalenessTicks, string NpcId, CacheScope Scope);
 
@@ -123,7 +123,7 @@ namespace RimMind.Application.Features.Context
 
             bool cacheable = def.StalenessTicks > 0 && IsCacheableScope(def.CacheScope, ctx);
             var cacheKey = cacheable
-                ? new CacheKey(def.Key, def.CacheScope, GetScopeIdentity(def.CacheScope, ctx))
+                ? new CacheKey(def.Key, def.CacheScope, GetScopeIdentity(def.CacheScope, ctx), def.TargetScenario ?? string.Empty)
                 : default;
 
             // StalenessTicks == 0 or uncacheable trace-fallback identity means "no caching" — always call the provider.

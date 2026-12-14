@@ -660,8 +660,8 @@ namespace Verse
     /// <summary>Stub for Verse.Scribe_Collections used in test compilation.</summary>
     public static class Scribe_Collections
     {
-        public static void Look<T>(ref System.Collections.Generic.List<T>? list, string label, LookMode lookMode = LookMode.Undef) where T : new() { }
-        public static void Look<T>(ref System.Collections.Generic.List<T>? list, string label, bool saveDestroyedThings) where T : new() { }
+        public static void Look<T>(ref System.Collections.Generic.List<T>? list, string label, LookMode lookMode = LookMode.Undef) { }
+        public static void Look<T>(ref System.Collections.Generic.List<T>? list, string label, bool saveDestroyedThings) { }
         public static void Look<TKey, TValue>(
             ref System.Collections.Generic.Dictionary<TKey, TValue> dictionary,
             string label,

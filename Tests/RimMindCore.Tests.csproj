@@ -74,6 +74,7 @@
     <Compile Include="../Source/Presentation/Settings/ISettingsTab.cs" />
     <Compile Include="../Source/Presentation/Settings/SubmodSettingsTabMatcher.cs" />
     <Compile Include="../Source/Presentation/Settings/IProviderSettingsDrawer.cs" />
+    <Compile Include="../Source/Presentation/Settings/ContextSettings.cs" />
     <Compile Include="../Source/Presentation/UI/SettingsUIDrawer.cs" />
     <Compile Include="../Source/Presentation/UI/IBioTabBadgeProvider.cs" />
     <Compile Include="../Source/Presentation/Common/RimMindText.cs" />

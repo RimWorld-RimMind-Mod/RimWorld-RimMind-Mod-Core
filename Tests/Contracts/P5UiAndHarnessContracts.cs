@@ -37,6 +37,8 @@ namespace RimMind.Tests.Contracts
                 {
                     try
                     {
+                        const string advisorOwner = "TestAdvisorMod";
+                        const string storytellerOwner = "TestStorytellerMod";
                         DebugCenterPageRegistry.ResetToDefaults();
 
                         DebugCenterPageRegistry.Register(
@@ -45,7 +47,7 @@ namespace RimMind.Tests.Contracts
                                 "RimMind.Advisor.Hub.Tab",
                                 25,
                                 IsDefault: false,
-                                OwnerModId: RimMindOwnerConsts.AdvisorModId),
+                                OwnerModId: advisorOwner),
                             () => new ProbeDebugCenterPageDrawer("advisor"));
 
                         DebugCenterPageRegistry.Register(
@@ -54,7 +56,7 @@ namespace RimMind.Tests.Contracts
                                 "RimMind.Storyteller.Hub.Tab",
                                 55,
                                 IsDefault: false,
-                                OwnerModId: RimMindOwnerConsts.StorytellerModId),
+                                OwnerModId: storytellerOwner),
                             () => new ProbeDebugCenterPageDrawer("storyteller"));
 
                         var allAfterRegister = DebugCenterPageRegistry.GetAll();
@@ -68,7 +70,7 @@ namespace RimMind.Tests.Contracts
                         var createdDrawer = Assert.IsType<ProbeDebugCenterPageDrawer>(DebugCenterPageRegistry.Create("advisor_diagnostics"));
                         Assert.Equal("advisor", createdDrawer.Tag);
 
-                        int removedAdvisor = DebugCenterPageRegistry.UnregisterByOwner(RimMindOwnerConsts.AdvisorModId);
+                        int removedAdvisor = DebugCenterPageRegistry.UnregisterByOwner(advisorOwner);
                         Assert.Equal(1, removedAdvisor);
                         Assert.Null(DebugCenterPageRegistry.Find("advisor_diagnostics"));
                         Assert.NotNull(DebugCenterPageRegistry.Find("storyteller_timeline"));

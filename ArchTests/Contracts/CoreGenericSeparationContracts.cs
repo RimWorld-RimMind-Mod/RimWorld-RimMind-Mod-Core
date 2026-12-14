@@ -64,13 +64,19 @@ namespace RimMind.Core.ArchTests.Contracts
                     Assert.DoesNotContain("oc_sk_", code, StringComparison.OrdinalIgnoreCase);
                     Assert.Contains("IHttpRequestDecorator", code, StringComparison.Ordinal);
                 }),
-                ("CoreContextProviders contains zero Storyteller prompt literals", () =>
+                ("CoreContextProviders contains zero Storyteller prompt literals or downstream scenario blacklists", () =>
                 {
                     string providersPath = Path.Combine(sourceRoot, "Presentation", "Context", "CoreContextProviders.cs");
                     string code = ArchTestExtensions.StripComments(File.ReadAllText(providersPath));
                     Assert.DoesNotContain("You are the RimWorld storyteller AI", code, StringComparison.OrdinalIgnoreCase);
                     Assert.DoesNotContain("Storyteller rules:", code, StringComparison.OrdinalIgnoreCase);
                     Assert.DoesNotContain("IncidentOutput schema", code, StringComparison.OrdinalIgnoreCase);
+                    Assert.DoesNotContain("IsAdvisorOwnedScenario", code, StringComparison.Ordinal);
+                    Assert.DoesNotContain("IsDialogueOwnedScenario", code, StringComparison.Ordinal);
+                    Assert.DoesNotContain("ScenarioIds.Storyteller", code, StringComparison.Ordinal);
+                    Assert.DoesNotContain("ScenarioIds.AdvisorDecision", code, StringComparison.Ordinal);
+                    Assert.DoesNotContain("ScenarioIds.Dialogue", code, StringComparison.Ordinal);
+                    Assert.DoesNotContain("ScenarioIds.CrisisDialogue", code, StringComparison.Ordinal);
                 }),
                 ("MechanismToolHandler uses declarative IMechanismAutonomyMetadata instead of hardcoding pawn.work", () =>
                 {

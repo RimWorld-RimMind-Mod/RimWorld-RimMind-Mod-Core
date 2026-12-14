@@ -20,21 +20,24 @@ namespace RimMind.Application.Features.Context
             foreach (var key in keys)
             {
                 ct.ThrowIfCancellationRequested();
-                if (key.Def is ContextProviderDef def)
+                ContextProviderDef? resolvedDef = key.ScenarioDefResolver != null
+                    ? key.ScenarioDefResolver(ctx.Scenario) as ContextProviderDef
+                    : key.Def as ContextProviderDef;
+                if (resolvedDef != null)
                 {
                     string? value;
                     if (cache != null)
                     {
                         ProviderCache.ProviderCacheResult cachedResult = await cache
-                            .GetOrComputeWithOutcomeAsync(def, ctx, ct)
+                            .GetOrComputeWithOutcomeAsync(resolvedDef, ctx, ct)
                             .ConfigureAwait(false);
                         if (cachedResult.ProviderFaulted)
-                            throw new ContextProviderFaultException(def.Key);
+                            throw new ContextProviderFaultException(resolvedDef.Key);
                         value = cachedResult.Value;
                     }
                     else
                     {
-                        value = await def.Provider(ctx, ct).ConfigureAwait(false);
+                        value = await resolvedDef.Provider(ctx, ct).ConfigureAwait(false);
                     }
                     if (value != null)
                         entries.Add(new ContextEntry { SourceKey = key.Key, Content = value });
