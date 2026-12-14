@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using RimMind.Application.Common.Interfaces.Abstractions;
-using RimMind.Application.Common.Interfaces.Audio;
 using RimMind.Application.Common.Interfaces.Client;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Application.Common.Models.Client;
@@ -11,7 +10,6 @@ using RimMind.Application.Common.Models.Pipeline;
 using RimMind.Application.Features.Llm;
 using RimMind.Application.Features.Pipeline.Unified;
 using RimMind.Application.Features.Registry;
-using RimMind.Domain.Audio;
 using RimMind.Domain.Common;
 using RimMind.Domain.Llm;
 using RimMind.Domain.ValueObjects;
@@ -47,39 +45,6 @@ namespace RimMind.Tests.Contracts
                 CircuitBreakerFailureThreshold = threshold;
                 CircuitBreakerOpenDurationSec = openDurationSec;
             }
-        }
-
-        private sealed class FakeSpeechSynthesizer : ISpeechSynthesizer
-        {
-            public string Id => "test_tts";
-            public string OwnerModId => "RimMind.Tests";
-            public string DisplayLabel => "Test TTS";
-            public bool IsConfigured() => true;
-
-            public Task<Result<SpeechSynthesisResult, RimMindError>> SynthesizeAsync(SpeechSynthesisRequest request) =>
-                Task.FromResult(Result<SpeechSynthesisResult, RimMindError>.Ok(new SpeechSynthesisResult
-                {
-                    AudioBytes = new byte[] { 1, 2, 3, 4 },
-                    Format = request.PreferredFormat,
-                    ProviderId = Id
-                }));
-        }
-
-        private sealed class FakeSpeechRecognizer : ISpeechRecognizer
-        {
-            public string Id => "test_asr";
-            public string OwnerModId => "RimMind.Tests";
-            public string DisplayLabel => "Test ASR";
-            public bool IsConfigured() => true;
-
-            public Task<Result<SpeechRecognitionResult, RimMindError>> TranscribeAsync(SpeechRecognitionRequest request) =>
-                Task.FromResult(Result<SpeechRecognitionResult, RimMindError>.Ok(new SpeechRecognitionResult
-                {
-                    RequestId = "req-asr-1",
-                    Text = request.VocabularyHints ?? "transcribed",
-                    DurationMs = 350,
-                    ProviderId = Id
-                }));
         }
 
         [Fact]
@@ -342,41 +307,6 @@ namespace RimMind.Tests.Contracts
                     Assert.Equal(2, callCount);
                     Assert.Equal("{\"ok\":true}", result.Value.Content);
                 }));
-        }
-
-        [Fact]
-        public async Task Speech_synthesizer_and_recognizer_extension_ports_register_and_execute()
-        {
-            var ttsRegistry = new ExtensionRegistry<ISpeechSynthesizer>();
-            var asrRegistry = new ExtensionRegistry<ISpeechRecognizer>();
-
-            ttsRegistry.Register(new FakeSpeechSynthesizer());
-            asrRegistry.Register(new FakeSpeechRecognizer());
-
-            var tts = ttsRegistry.FindById("test_tts");
-            var asr = asrRegistry.FindById("test_asr");
-            Assert.NotNull(tts);
-            Assert.NotNull(asr);
-            Assert.True(tts!.IsConfigured());
-            Assert.True(asr!.IsConfigured());
-
-            var synthResult = await tts.SynthesizeAsync(new SpeechSynthesisRequest
-            {
-                Text = "Colony alert!",
-                PreferredFormat = AudioContainerFormat.Mp3
-            });
-            Assert.True(synthResult.IsOk);
-            Assert.Equal(AudioContainerFormat.Mp3, synthResult.Value.Format);
-            Assert.Equal("test_tts", synthResult.Value.ProviderId);
-
-            var recResult = await asr.TranscribeAsync(new SpeechRecognitionRequest
-            {
-                AudioBytes = new byte[] { 10, 20 },
-                VocabularyHints = "Cassandra,RimMind"
-            });
-            Assert.True(recResult.IsOk);
-            Assert.Equal("Cassandra,RimMind", recResult.Value.Text);
-            Assert.Equal("test_asr", recResult.Value.ProviderId);
         }
     }
 }

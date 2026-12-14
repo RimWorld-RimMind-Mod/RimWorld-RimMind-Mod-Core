@@ -34,7 +34,6 @@ using RimMind.Domain.Llm;
 using RimMind.Domain.Settings;
 using RimMind.Domain.Storage;
 using RimMind.Domain.ValueObjects;
-using RimMind.Infrastructure.Cache;
 using RimMind.Presentation.Context;
 using RimMind.Testing;
 using Xunit;
@@ -47,31 +46,6 @@ namespace RimMind.Tests.Contracts
         public async Task Context_caches_relevance_feedback_and_budget_scheduler_contracts()
         {
             await ContractCaseRunner.RunAsync(
-                ("EmbedCache updates LRU on Get, removes empty NPC maps on invalidation, and protects L0/L1 layers", () =>
-                {
-                    var cache = new EmbedCache();
-                    cache.SetBlockEmbedding("npc-protected", "rule", new[] { 1f }, ContextLayer.L0_Static);
-                    cache.SetBlockEmbedding("npc-old", "state", new[] { 2f }, ContextLayer.L3_State);
-
-                    for (int i = 0; i < 198; i++)
-                    {
-                        cache.SetBlockEmbedding($"npc-{i}", "k", new[] { (float)i }, ContextLayer.L3_State);
-                    }
-
-                    // Touch npc-old so it moves to the MRU tail; npc-0 should be evicted when capacity (200) is exceeded
-                    Assert.NotNull(cache.GetBlockEmbedding("npc-old", "state"));
-                    cache.SetBlockEmbedding("npc-new", "k", new[] { 99f }, ContextLayer.L3_State);
-
-                    Assert.NotNull(cache.GetBlockEmbedding("npc-protected", "rule"));
-                    Assert.NotNull(cache.GetBlockEmbedding("npc-old", "state"));
-                    Assert.Null(cache.GetBlockEmbedding("npc-0", "k"));
-
-                    cache.SetEntryEmbedding("npc-entry", "mem", 0, new[] { 3f });
-                    cache.InvalidateEntries("npc-entry", "mem");
-                    Assert.Null(cache.GetEntryEmbedding("npc-entry", "mem", 0));
-
-                    return Task.CompletedTask;
-                }),
                 ("ProviderCache skips trace-fallback caching and ContextOrchestrator.InvalidateNpc evicts pawn entries", async () =>
                 {
                     var runtime = new AsyncContextBuildContracts.ContextRuntime();

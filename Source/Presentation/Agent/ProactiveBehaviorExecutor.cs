@@ -3,7 +3,6 @@ using RimMind.Application.Common.Interfaces;
 using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Agent;
 using RimMind.Application.Common.Interfaces.Agent.Modes;
-using RimMind.Application.Common.Interfaces.Agent.Social;
 using RimMind.Application.Common.Interfaces.Async;
 using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Application.Features.Agent;
@@ -15,9 +14,6 @@ namespace RimMind.Presentation.Agent
     internal sealed class ProactiveBehaviorExecutor
     {
         private readonly IAgentBus _agentBus;
-        private readonly IDreamGenerator? _dreamGenerator;
-        private readonly IDreamThoughtInjector? _dreamThoughtInjector;
-        private readonly ITraitEvolver _traitEvolver;
         private readonly ILogSink? _log;
         private readonly ICompletionFence _completionFence;
         private readonly IExtensionRegistry<IProactiveBehavior>? _behaviorRegistry;
@@ -27,17 +23,11 @@ namespace RimMind.Presentation.Agent
 
         public ProactiveBehaviorExecutor(
             IAgentBus agentBus,
-            IDreamGenerator? dreamGenerator,
-            IDreamThoughtInjector? dreamThoughtInjector,
-            ITraitEvolver traitEvolver,
             ILogSink? log,
             ICompletionFence completionFence,
             IExtensionRegistry<IProactiveBehavior>? behaviorRegistry = null)
         {
             _agentBus = agentBus ?? throw new ArgumentNullException(nameof(agentBus));
-            _dreamGenerator = dreamGenerator;
-            _dreamThoughtInjector = dreamThoughtInjector;
-            _traitEvolver = traitEvolver ?? throw new ArgumentNullException(nameof(traitEvolver));
             _log = log;
             _completionFence = completionFence ?? throw new ArgumentNullException(nameof(completionFence));
             _behaviorRegistry = behaviorRegistry;
@@ -54,10 +44,6 @@ namespace RimMind.Presentation.Agent
                 _cachedOrchestrator = new ProactiveBehaviorOrchestrator(
                     proactive.ReflectionStrategy,
                     proactive.DailyPlanner,
-                    _dreamGenerator,
-                    _dreamThoughtInjector,
-                    proactive.TraitEvolutionEngine,
-                    _traitEvolver,
                     _agentBus,
                     pawnId,
                     _log,

@@ -2,10 +2,9 @@ namespace RimMind.Application.Common.Models.Context
 {
     public class BudgetSchedulerConfig
     {
-        // 7-dimension weights
+        // 6-dimension weights (Priority, SceneRelevance, Recency, UseFeedback, UserPin, CooldownPenalty)
         public float W1 = 0.30f;   // Priority
         public float W2 = 0.25f;   // SceneRelevance
-        public float W3 = 0.15f;   // QuerySimilarity
         public float W4 = 0.10f;   // Recency
         public float W5 = 0.15f;   // UseFeedback
         public float W6 = 0.05f;   // CooldownPenalty coefficient

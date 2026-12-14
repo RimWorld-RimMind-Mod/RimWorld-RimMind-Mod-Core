@@ -33,9 +33,6 @@ namespace RimMind.Domain.ValueObjects
         /// <summary>L2 cooldown: game tick when this key was last included in a snapshot.</summary>
         public int LastIncludedTick { get; set; }
 
-        /// <summary>L2 query similarity: embedding of the last computed value for semantic dedup.</summary>
-        public float[]? LastValueEmbedding { get; set; }
-
         public KeyMeta(string key, ContextLayer layer, float priority,
             Func<object, List<ContextEntry>> provider, string ownerMod,
             bool isIndexable = false, float[]? keyEmbedding = null,

@@ -60,10 +60,6 @@ namespace RimMind.Application.Features.AgentBus
             [nameof(AgentBusEventType.MoodThreshold)] = typeof(MoodThresholdCrossedEvent),
             [nameof(AgentBusEventType.NeedCritical)] = typeof(NeedCriticalEvent),
             [nameof(AgentBusEventType.MentalStateWarning)] = typeof(MentalStateWarningEvent),
-            [nameof(AgentBusEventType.InformationDiffusion)] = typeof(InformationDiffusionEvent),
-            [nameof(AgentBusEventType.SocialEventProposed)] = typeof(SocialEventProposedEvent),
-            [nameof(AgentBusEventType.TraitEvolution)] = typeof(TraitEvolutionEvent),
-            [nameof(AgentBusEventType.Dream)] = typeof(DreamEvent),
             [nameof(AgentBusEventType.DecisionFailed)] = typeof(DecisionFailedEvent),
             [nameof(AgentBusEventType.WorkflowPhaseChange)] = typeof(AgentBusEvent),
         };

@@ -103,7 +103,7 @@ namespace RimMind.Tests.Contracts
                     var scheduler = new BudgetScheduler();
                     scheduler.SetConfig(new BudgetSchedulerConfig
                     {
-                        W1 = 0f, W2 = 0f, W3 = 0f, W4 = 1.0f, W5 = 0f, W6 = 0f,
+                        W1 = 0f, W2 = 0f, W4 = 1.0f, W5 = 0f, W6 = 0f,
                         RecencyHalflife = 30000
                     });
 
@@ -119,7 +119,7 @@ namespace RimMind.Tests.Contracts
 
                     scheduler.SetConfig(new BudgetSchedulerConfig
                     {
-                        W1 = 0f, W2 = 0f, W3 = 0f, W4 = 1.0f, W5 = 0f, W6 = 0f,
+                        W1 = 0f, W2 = 0f, W4 = 1.0f, W5 = 0f, W6 = 0f,
                         RecencyHalflife = 0
                     });
                     float scoreZeroHalflife = scheduler.ScoreKey(key, new ScoringContext { NowTicks = 2000 });
@@ -132,7 +132,7 @@ namespace RimMind.Tests.Contracts
                     var scheduler = new BudgetScheduler();
                     scheduler.SetConfig(new BudgetSchedulerConfig
                     {
-                        W1 = 0f, W2 = 0f, W3 = 0f, W4 = 0f, W5 = 0f, W6 = 0f
+                        W1 = 0f, W2 = 0f, W4 = 0f, W5 = 0f, W6 = 0f
                     });
 
                     var l0 = new KeyMeta("system_instruction", ContextLayer.L0_Static, 1.0f, _ => new List<ContextEntry>(), "Core") { CurrentE = 100f };

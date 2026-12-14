@@ -24,7 +24,6 @@ using RimMind.Application.Features.Pipeline.Unified;
 using RimMind.Application.Features.Requests;
 using RimMind.Application.Features.Requests.Queue;
 using RimMind.Infrastructure;
-using RimMind.Infrastructure.Cache;
 using RimMind.Presentation.Agent;
 using RimMind.Presentation.Settings;
 using RimMind.Presentation.Runtime.Composition;
@@ -78,7 +77,6 @@ namespace RimMind.Presentation.Runtime
             public IFlywheelParameterStore ParameterStore { get => ResolveRequired<IFlywheelParameterStore>(); init => _overrides[typeof(IFlywheelParameterStore)] = value; }
 
             // Infrastructure layer services
-            public IAudioPlayer AudioPlayer { get => ResolveRequired<IAudioPlayer>(); init => _overrides[typeof(IAudioPlayer)] = value; }
             public ITickProvider TickProvider { get => ResolveRequired<ITickProvider>(); init => _overrides[typeof(ITickProvider)] = value; }
             public IThreadChecker ThreadChecker { get => ResolveRequired<IThreadChecker>(); init => _overrides[typeof(IThreadChecker)] = value; }
             public ILogSink LogSink { get => ResolveRequired<ILogSink>(); init => _overrides[typeof(ILogSink)] = value; }
@@ -177,8 +175,7 @@ namespace RimMind.Presentation.Runtime
                     logSink,
                     npcManagers,
                     infraBag.TranslationService,
-                    flywheelParameterStore,
-                    new EmbedCache());
+                    flywheelParameterStore);
                 owned.Add(new ActionLease(contextServices.InnerVoiceHandler.StopListening));
                 var lifecycleCleanupKey = agentBus.Subscribe<Domain.Events.AgentLifecycleEvent>(evt =>
                 {

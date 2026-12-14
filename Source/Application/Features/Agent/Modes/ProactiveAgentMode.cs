@@ -7,7 +7,6 @@ using RimMind.Application.Common.Interfaces.Agent.Modes;
 using RimMind.Application.Common.Interfaces.Agent.Psychology;
 using RimMind.Application.Common.Interfaces.Agent.Planning;
 using RimMind.Application.Common.Interfaces.Agent.Reflection;
-using RimMind.Application.Common.Interfaces.Agent.Social;
 using RimMind.Application.Common.Interfaces.Tools;
 using RimMind.Application.Common.Models.Pipeline;
 using RimMind.Application.Common.Models.Context;
@@ -27,22 +26,16 @@ public sealed class ProactiveAgentMode : IAgentMode, IProactiveExtensions
     private readonly IReflectionStrategy? _reflectionStrategy;
     private readonly IDailyPlanner? _dailyPlanner;
     private readonly IPsychologyWatcher? _psychologyWatcher;
-    private readonly ISocialEventOrganizer? _socialEventOrganizer;
-    private readonly ITraitEvolutionEngine? _traitEvolutionEngine;
 
     public ProactiveAgentMode(ITickProvider tickProvider,
         IReflectionStrategy? reflectionStrategy = null,
         IDailyPlanner? dailyPlanner = null,
-        IPsychologyWatcher? psychologyWatcher = null,
-        ISocialEventOrganizer? socialEventOrganizer = null,
-        ITraitEvolutionEngine? traitEvolutionEngine = null)
+        IPsychologyWatcher? psychologyWatcher = null)
     {
         _tickProvider = tickProvider;
         _reflectionStrategy = reflectionStrategy;
         _dailyPlanner = dailyPlanner;
         _psychologyWatcher = psychologyWatcher;
-        _socialEventOrganizer = socialEventOrganizer;
-        _traitEvolutionEngine = traitEvolutionEngine;
     }
 
     public AgentModeId ModeId => AgentModeId.Proactive;
@@ -69,20 +62,12 @@ public sealed class ProactiveAgentMode : IAgentMode, IProactiveExtensions
         if (_dailyPlanner != null && _dailyPlanner.ShouldPlan(agent)) return true;
         if (_psychologyWatcher?.HasUrgentEvent(agent.NpcId) == true) return true;
 
-        // Social event trigger
-        if (_socialEventOrganizer?.ShouldOrganize(agent) == true) return true;
-
-        // Trait evolution trigger
-        if (_traitEvolutionEngine?.ShouldEvolve(agent) == true) return true;
-
         return false;
     }
 
     public IReflectionStrategy? ReflectionStrategy => _reflectionStrategy;
     public IDailyPlanner? DailyPlanner => _dailyPlanner;
     public IPsychologyWatcher? PsychologyWatcher => _psychologyWatcher;
-    public ISocialEventOrganizer? SocialEventOrganizer => _socialEventOrganizer;
-    public ITraitEvolutionEngine? TraitEvolutionEngine => _traitEvolutionEngine;
 
     private static readonly ProactiveThinkStrategy SharedStrategy = new ProactiveThinkStrategy();
 

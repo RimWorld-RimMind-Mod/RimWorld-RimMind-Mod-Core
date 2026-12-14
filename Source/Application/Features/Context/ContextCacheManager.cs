@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Context;
-using RimMind.Domain.Interfaces;
 using RimMind.Domain.Llm;
 using RimMind.Domain.ValueObjects;
 
@@ -25,11 +24,9 @@ namespace RimMind.Application.Features.Context
             = new ConcurrentDictionary<string, Dictionary<string, int>>();
         private readonly ConcurrentDictionary<string, bool> _pendingCacheEvents
             = new ConcurrentDictionary<string, bool>();
-        private readonly IEmbedCache? _embedCache;
 
-        public ContextCacheManager(ILogSink? log = null, IEmbedCache? embedCache = null)
+        public ContextCacheManager(ILogSink? log = null)
         {
-            _embedCache = embedCache;
         }
 
         public IReadOnlyDictionary<string, ChatMessage> L0Cache => _l0Cache;
@@ -37,7 +34,6 @@ namespace RimMind.Application.Features.Context
         public IReadOnlyDictionary<string, int> L1Version => _l1Version;
         public IReadOnlyDictionary<string, Dictionary<string, int>> L1KeyVersions => _l1KeyVersions;
         public IReadOnlyDictionary<string, bool> PendingCacheEvents => _pendingCacheEvents;
-        public IEmbedCache EmbedCache => _embedCache!;
 
         public void TouchCache(string cacheKey) { /* Intentionally empty: reserved for future LRU cache eviction */ }
         public void RemoveL0CacheForNpc(string npcId)
@@ -91,11 +87,9 @@ namespace RimMind.Application.Features.Context
             _l1Version.Clear();
             _l1KeyVersions.Clear();
             _pendingCacheEvents.Clear();
-            _embedCache?.Clear();
         }
         public int GetL0CacheCount() => _l0Cache.Count;
         public int GetL1BlockCacheCount() => _l1BlockCache.Count;
-        public int GetEmbedCacheCount() => _embedCache?.Count ?? 0;
         public void ClearPendingCacheEvents() => _pendingCacheEvents.Clear();
 
         public bool TryGetL0CacheItem(string key, out ChatMessage msg) => _l0Cache.TryGetValue(key, out msg!);

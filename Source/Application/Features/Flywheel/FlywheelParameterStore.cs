@@ -81,7 +81,6 @@ namespace RimMind.Application.Features.Flywheel
             _defaults["MaxCacheEntries"] = RimMindDefaults.MaxCacheEntries;
             _defaults["W1"] = 0.30f;
             _defaults["W2"] = 0.25f;
-            _defaults["W3"] = 0.15f;
             _defaults["W4"] = 0.10f;
             _defaults["W5"] = 0.15f;
             _defaults["W6"] = 0.05f;
@@ -126,7 +125,6 @@ namespace RimMind.Application.Features.Flywheel
             {
                 case "W1":
                 case "W2":
-                case "W3":
                 case "W4":
                 case "W5":
                 case "W6":

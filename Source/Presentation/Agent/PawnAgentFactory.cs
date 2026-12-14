@@ -4,7 +4,6 @@ using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Agent;
 using RimMind.Application.Common.Interfaces.Agent.Perception;
 using RimMind.Application.Common.Interfaces.Agent.Psychology;
-using RimMind.Application.Common.Interfaces.Agent.Social;
 using RimMind.Application.Common.Interfaces.Async;
 using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Application.Common.Interfaces.Internal;
@@ -23,9 +22,6 @@ namespace RimMind.Presentation.Agent
         private readonly InnerVoiceHandler? _innerVoiceHandler;
         private readonly IPsychologyWatcher? _psychologyWatcher;
         private readonly ITickProvider _tickProvider;
-        private readonly IDreamGenerator? _dreamGenerator;
-        private readonly IDreamThoughtInjector? _dreamThoughtInjector;
-        private readonly ITraitEvolver _traitEvolver;
         private readonly ICompletionFence _completionFence;
 
         internal IAgentTickSettings? TickSettings => _tickSettings;
@@ -35,9 +31,6 @@ namespace RimMind.Presentation.Agent
         internal InnerVoiceHandler? InnerVoiceHandler => _innerVoiceHandler;
         internal IPsychologyWatcher? PsychologyWatcher => _psychologyWatcher;
         internal ITickProvider TickProvider => _tickProvider;
-        internal IDreamGenerator? DreamGenerator => _dreamGenerator;
-        internal IDreamThoughtInjector? DreamThoughtInjector => _dreamThoughtInjector;
-        internal ITraitEvolver TraitEvolver => _traitEvolver;
         internal ICompletionFence CompletionFence => _completionFence;
         internal IExtensionRegistry<IPerceptionSource>? PerceptionSourceRegistry => _perceptionSourceRegistry;
 
@@ -48,12 +41,9 @@ namespace RimMind.Presentation.Agent
             InnerVoiceHandler? innerVoiceHandler,
             IPsychologyWatcher? psychologyWatcher,
             ITickProvider tickProvider,
-            IDreamThoughtInjector? dreamThoughtInjector,
-            ITraitEvolver traitEvolver,
             ILogSink? log,
             IExtensionRegistry<IPerceptionSource>? perceptionSourceRegistry,
-            ICompletionFence completionFence,
-            IDreamGenerator? dreamGenerator = null)
+            ICompletionFence completionFence)
         {
             _tickSettings = tickSettings;
             _agentBus = agentBus;
@@ -61,9 +51,6 @@ namespace RimMind.Presentation.Agent
             _innerVoiceHandler = innerVoiceHandler;
             _psychologyWatcher = psychologyWatcher;
             _tickProvider = tickProvider ?? throw new ArgumentNullException(nameof(tickProvider));
-            _dreamGenerator = dreamGenerator;
-            _dreamThoughtInjector = dreamThoughtInjector;
-            _traitEvolver = traitEvolver ?? throw new ArgumentNullException(nameof(traitEvolver));
             _log = log;
             _perceptionSourceRegistry = perceptionSourceRegistry;
             _completionFence = completionFence ?? throw new ArgumentNullException(nameof(completionFence));
@@ -86,7 +73,7 @@ namespace RimMind.Presentation.Agent
             var bus = agentBus ?? _agentBus;
             agent.RebuildCollaborators(
                 new PawnPerceiver(agent, bus, _perceptionSourceRegistry),
-                new PawnThinker(agent, _tickSettings!, bus, _innerVoiceHandler, _psychologyWatcher, _tickProvider, _dreamGenerator, _dreamThoughtInjector, _traitEvolver, _log, _completionFence),
+                new PawnThinker(agent, _tickSettings!, bus, _innerVoiceHandler, _psychologyWatcher, _tickProvider, _log, _completionFence),
                 new PawnActor(agent, _actionExecutor),
                 new PawnRecorder(agent, bus));
         }

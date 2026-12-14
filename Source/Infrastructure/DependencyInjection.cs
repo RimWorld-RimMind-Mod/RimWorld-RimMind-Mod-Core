@@ -25,7 +25,6 @@ namespace RimMind.Infrastructure
     /// </summary>
     public sealed class InfrastructureServiceBag
     {
-        public IAudioPlayer AudioPlayer { get; init; } = null!;
         public ITickProvider TickProvider { get; init; } = null!;
         public IThreadChecker ThreadChecker { get; init; } = null!;
         public ILogSink LogSink { get; init; } = null!;
@@ -42,8 +41,6 @@ namespace RimMind.Infrastructure
             IToolRegistry toolRegistry, IJsonExtractor jsonExtractor,
             ISettingsProvider? settingsProvider = null)
         {
-            var audioPlayer = new NullAudioPlayer();
-
             var tickProvider = new VerseTickProvider();
 
             var threadChecker = new VerseThreadChecker();
@@ -62,7 +59,6 @@ namespace RimMind.Infrastructure
 
             return new InfrastructureServiceBag
             {
-                AudioPlayer = audioPlayer,
                 TickProvider = tickProvider,
                 ThreadChecker = threadChecker,
                 LogSink = logSink,

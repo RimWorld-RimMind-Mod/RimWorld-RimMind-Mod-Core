@@ -532,7 +532,6 @@ namespace RimMind.Presentation.Context
         public int GetL0CacheCount() => _buildServices.CacheManager.GetL0CacheCount();
         public int GetL1BlockCacheCount() => _buildServices.CacheManager.GetL1BlockCacheCount();
         public int GetDiffStoreCount() => _buildServices.DiffTracker.GetDiffStoreCount();
-        public int GetEmbedCacheCount() => _buildServices.CacheManager.GetEmbedCacheCount();
         public void ResetCaches()
         {
             _buildServices.CacheManager.Reset();

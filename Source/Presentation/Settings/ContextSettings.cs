@@ -39,8 +39,6 @@ namespace RimMind.Presentation.Settings
         public bool IncludeThreats = true;
 
         public float ContextBudget = RimMindDefaults.DefaultContextBudget;
-        private float _legacyBudgetW1 = RimMindDefaults.ReserveBudgetWeight;
-        private float _legacyBudgetW2 = RimMindDefaults.ContextBudgetWeight;
 
         public int maxCacheEntries = RimMindDefaults.MaxCacheEntries;
         public int contextBriefLimit = RimMindDefaults.DefaultBriefLimit;
@@ -245,11 +243,6 @@ namespace RimMind.Presentation.Settings
             Scribe_Values.Look(ref IncludeWeather, "IncludeWeather", true);
             Scribe_Values.Look(ref IncludeThreats, "IncludeThreats", true);
             Scribe_Values.Look(ref ContextBudget, "ContextBudget", RimMindDefaults.DefaultContextBudget);
-            if (Scribe.mode == LoadSaveMode.LoadingVars)
-            {
-                Scribe_Values.Look(ref _legacyBudgetW1, "BudgetW1", RimMindDefaults.ReserveBudgetWeight);
-                Scribe_Values.Look(ref _legacyBudgetW2, "BudgetW2", RimMindDefaults.ContextBudgetWeight);
-            }
             Scribe_Values.Look(ref maxCacheEntries, "maxCacheEntries", RimMindDefaults.MaxCacheEntries);
             Scribe_Values.Look(ref contextBriefLimit, "contextBriefLimit", RimMindDefaults.DefaultBriefLimit);
             Scribe_Values.Look(ref moodDiffThreshold, "moodDiffThreshold", 5f);

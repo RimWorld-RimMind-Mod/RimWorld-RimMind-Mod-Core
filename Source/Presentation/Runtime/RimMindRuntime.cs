@@ -64,7 +64,6 @@ namespace RimMind.Presentation.Runtime
         public IContextEngine ContextEngine => ResolveRequired<IContextEngine>(c => c.ContextEngine);
         public IHistoryManager HistoryManager => ResolveRequired<IHistoryManager>(c => c.HistoryManager);
         public IClientManager ClientManager => ResolveRequired<IClientManager>(c => c.ClientManager);
-        public IAudioPlayer AudioPlayer => ResolveRequired<IAudioPlayer>(c => c.AudioPlayer);
         public IProviderRegistry ProviderRegistry => ResolveRequired<IProviderRegistry>(c => c.ProviderRegistry);
         public IOverlayService OverlayService => ResolveRequired<IOverlayService>(c => c.OverlayService);
         public IRequestQueue Queue => ResolveRequired<IRequestQueue>(c => c.Queue);

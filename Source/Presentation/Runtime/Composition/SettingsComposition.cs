@@ -71,7 +71,6 @@ namespace RimMind.Presentation.Runtime.Composition
             RuntimeServiceBuilder services,
             RimMind.Infrastructure.InfrastructureServiceBag infraBag)
         {
-            services.Bind(infraBag.AudioPlayer);
             services.Bind(infraBag.TickProvider);
             services.Bind(infraBag.ThreadChecker);
             services.Bind(infraBag.LogSink);

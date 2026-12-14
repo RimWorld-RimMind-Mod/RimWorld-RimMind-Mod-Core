@@ -12,7 +12,6 @@ using RimMind.Application.Features.Context;
 using RimMind.Application.Features.Flywheel;
 using RimMind.Domain.Events;
 using RimMind.Domain.ValueObjects;
-using RimMind.Infrastructure.Cache;
 using RimMind.Presentation.Context;
 using Xunit;
 
@@ -166,7 +165,7 @@ namespace RimMind.Tests.Contracts
                 var cache = new ProviderCache(Bus, Log);
                 Keys = new ContextKeyRegistryImpl(Log, cache);
                 Engine = new ContextOrchestrator(History, (INpcManager?)null,
-                    new ContextBuildServices(new ContextCacheManager(embedCache: new EmbedCache()), Diffs,
+                    new ContextBuildServices(new ContextCacheManager(), Diffs,
                         new ContextLayerBuilder(), new BudgetScheduler()),
                     null!, null!, new FlywheelParameterStore(), Log,
                     new EmbeddingSnapshotStore(), Keys, new RelevanceTableImpl(), cache);

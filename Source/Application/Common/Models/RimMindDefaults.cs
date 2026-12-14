@@ -170,13 +170,6 @@ namespace RimMind.Application.Common.Models
         /// <summary>Threshold entry count for history compression.</summary>
         public const int HistoryCompressThreshold = 150;
 
-        // Embed cache
-        /// <summary>Maximum block entries in embed cache.</summary>
-        public const int EmbedMaxBlockEntries = 200;
-
-        /// <summary>Maximum entry items in embed cache.</summary>
-        public const int EmbedMaxEntryItems = 500;
-
         /// <summary>Maximum embedding snapshot records per NPC.</summary>
         public const int EmbedMaxRecordsPerNpc = 500;
 

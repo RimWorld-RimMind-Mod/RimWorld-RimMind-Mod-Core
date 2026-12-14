@@ -5,7 +5,6 @@ using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Context;
 using RimMind.Application.Common.Models;
 using RimMind.Application.Common.Models.Context;
-using RimMind.Domain.Interfaces;
 using RimMind.Domain.ValueObjects;
 
 namespace RimMind.Application.Features.Context
@@ -20,15 +19,13 @@ namespace RimMind.Application.Features.Context
         private readonly IRelevanceTable? _relevanceTable;
         private readonly IRelevanceLearner? _learner;
         private readonly ITickProvider? _tickProvider;
-        private readonly IEmbedCache? _embedCache;
         private readonly ConcurrentDictionary<(string Scenario, string NpcId, string Key), int> _lastIncludedTicks = new();
 
-        public BudgetScheduler(IRelevanceTable? relevanceTable = null, IRelevanceLearner? learner = null, ITickProvider? tickProvider = null, IEmbedCache? embedCache = null)
+        public BudgetScheduler(IRelevanceTable? relevanceTable = null, IRelevanceLearner? learner = null, ITickProvider? tickProvider = null)
         {
             _relevanceTable = relevanceTable;
             _learner = learner;
             _tickProvider = tickProvider;
-            _embedCache = embedCache;
         }
 
         public BudgetSchedulerConfig Config => _config;
@@ -109,7 +106,7 @@ namespace RimMind.Application.Features.Context
         public BudgetSchedulerConfig GetConfig() => _config;
 
         /// <summary>
-        /// 7-dimension scoring: Priority, SceneRelevance, QuerySimilarity, Recency, UseFeedback, UserPin, CooldownPenalty.
+        /// 6-dimension scoring: Priority, SceneRelevance, Recency, UseFeedback, UserPin, CooldownPenalty.
         /// </summary>
         internal float ScoreKey(KeyMeta key, ScoringContext sctx)
         {
@@ -117,7 +114,6 @@ namespace RimMind.Application.Features.Context
 
             float P = key.GetEffectivePriority();
             float Rs = _relevanceTable?.GetRelevance(sctx.Scenario, key.Key) ?? 0.5f;
-            float Q = ComputeQuerySimilarity(sctx.Query, key);
             float Rc = ComputeRecency(sctx.NowTicks, key);
             float F = GetFeedbackScore(sctx.Scenario, key);
             float Pin = sctx.UserPinnedKeys.Contains(key.Key) ? 1f : 0f;
@@ -125,22 +121,10 @@ namespace RimMind.Application.Features.Context
 
             return w.W1 * P
                  + w.W2 * Rs
-                 + w.W3 * Q
                  + w.W4 * Rc
                  + w.W5 * F
                  + 1000f * Pin    // hard boost for pinned keys
                  - w.W6 * Cd;
-        }
-
-        private float ComputeQuerySimilarity(string? query, KeyMeta key)
-        {
-            if (query is not { Length: > 0 } queryText || _embedCache == null) return 0f;
-            if (key.LastValueEmbedding == null) return 0f;
-
-            var queryEmbed = _embedCache.GetOrComputeQueryEmbedding(queryText);
-            if (queryEmbed == null) return 0f;
-
-            return CosineSimilarity(queryEmbed, key.LastValueEmbedding);
         }
 
         private float ComputeRecency(int nowTicks, KeyMeta key)
@@ -230,20 +214,6 @@ namespace RimMind.Application.Features.Context
         private float GetFeedbackScore(string scenario, KeyMeta key)
         {
             return _learner?.GetFeedbackScore(scenario, key.Key) ?? 0.5f;
-        }
-
-        private static float CosineSimilarity(float[] a, float[] b)
-        {
-            if (a == null || b == null || a.Length != b.Length || a.Length == 0) return 0f;
-            float dot = 0, normA = 0, normB = 0;
-            for (int i = 0; i < a.Length; i++)
-            {
-                dot += a[i] * b[i];
-                normA += a[i] * a[i];
-                normB += b[i] * b[i];
-            }
-            var denom = (float)(Math.Sqrt(normA) * Math.Sqrt(normB));
-            return denom > 0 ? dot / denom : 0f;
         }
 
         private static void AddToAllocation(BudgetAllocation alloc, ContextLayer layer, KeyMeta key)
