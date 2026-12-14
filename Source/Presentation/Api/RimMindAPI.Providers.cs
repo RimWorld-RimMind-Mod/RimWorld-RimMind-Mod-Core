@@ -1,4 +1,5 @@
 using System;
+using RimMind.Application.Common.Interfaces.Client;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Domain.ValueObjects;
 using RimMind.Presentation.Runtime;
@@ -68,6 +69,16 @@ namespace RimMind.Presentation.Api
 
             public static int UnregisterByOwner(string ownerModId)
                 => Registries.Value.UnregisterByOwner(ownerModId);
+
+            /// <summary>
+            /// Registers an extensible outbound HTTP request decorator (for example, provider-specific
+            /// gateway headers) without embedding vendor literals inside Core transport code.
+            /// </summary>
+            public static void RegisterHttpRequestDecorator(IHttpRequestDecorator decorator)
+                => HttpRequestDecoratorRegistry.Register(decorator);
+
+            public static bool UnregisterHttpRequestDecorator(string decoratorId)
+                => HttpRequestDecoratorRegistry.Unregister(decoratorId);
         }
     }
 }

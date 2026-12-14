@@ -236,6 +236,12 @@ namespace RimMind.Tests.Contracts
                     {
                         RimMind.Application.Common.Helpers.AIProviderRegistry.Register(
                             new RimMind.Application.Common.Helpers.AIProviderDescriptor(
+                                "player2",
+                                RequiresApiKey: false,
+                                SettingsTabId: null,
+                                OwnerModId: "RimMindCore"));
+                        RimMind.Application.Common.Helpers.AIProviderRegistry.Register(
+                            new RimMind.Application.Common.Helpers.AIProviderDescriptor(
                                 "extended_service",
                                 RequiresApiKey: false,
                                 SettingsTabId: "model_service",

@@ -179,7 +179,9 @@ namespace RimMind.Tests.Contracts
                     Assert.Contains("ApiTabDrawer.ResetSecretVisibility()", settingsWinSource, StringComparison.Ordinal);
                     Assert.DoesNotContain("Widgets.Label(text1, \"RimMind.Settings.ModelService.ActiveDesc\"", apiSource, StringComparison.Ordinal);
                     Assert.DoesNotContain("listing.LabelWithTooltip(\"RimMind.Settings.QueueSeeTab\"", apiSource, StringComparison.Ordinal);
-                    Assert.Contains("RimMind.Settings.Player2.BalanceJoules", apiSource, StringComparison.Ordinal);
+                    Assert.Contains("IProviderSettingsDrawer", apiSource, StringComparison.Ordinal);
+                    string p2DrawerSource = ReadSource("Infrastructure/Services/Clients/Player2/Player2SettingsDrawer.cs");
+                    Assert.Contains("RimMind.Settings.Player2.BalanceJoules", p2DrawerSource, StringComparison.Ordinal);
                 }),
                 ("remote sync disables manual pull and push while an operation is active", () =>
                 {

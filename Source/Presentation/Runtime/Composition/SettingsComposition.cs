@@ -79,7 +79,6 @@ namespace RimMind.Presentation.Runtime.Composition
             services.Bind(infraBag.MechanismRegistry);
             services.Bind(infraBag.WindowService);
             services.Bind(infraBag.AgentActiveChecker);
-            services.Bind(infraBag.Player2Lifecycle);
             services.Bind(infraBag.RequestTraceLog);
         }
 

@@ -313,7 +313,7 @@ namespace RimMind.Tests.Contracts
                         api,
                         StringComparison.Ordinal);
                     Assert.Contains(
-                        "OpenProviderSelectionMenu(s, providerRegistry, player2Lifecycle)",
+                        "OpenProviderSelectionMenu(s, providerRegistry, providerDrawers)",
                         api,
                         StringComparison.Ordinal);
                     Assert.Contains("LabelWithTooltip", api, StringComparison.Ordinal);

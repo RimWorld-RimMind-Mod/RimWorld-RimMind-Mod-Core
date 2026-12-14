@@ -23,7 +23,7 @@ namespace RimMind.Presentation.Settings
         public string apiKey = string.Empty;
         public string apiEndpoint = DefaultApiEndpoint;
         public string modelName = DefaultModelName;
-        public string player2RemoteUrl = "https://api.player2.game";
+        public Dictionary<string, string> providerOptions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public List<BackupEndpointEntry> backupEndpoints = new List<BackupEndpointEntry>();
 
         public bool forceJsonMode = true;
@@ -134,7 +134,8 @@ namespace RimMind.Presentation.Settings
             apiKey = ApiKeyObfuscator.Deobfuscate(storedKey);
             Scribe_Values.Look(ref apiEndpoint, "apiEndpoint", DefaultApiEndpoint);
             Scribe_Values.Look(ref modelName, "modelName", DefaultModelName);
-            Scribe_Values.Look(ref player2RemoteUrl, "player2RemoteUrl", "https://api.player2.game");
+            Scribe_Collections.Look(ref providerOptions, "providerOptions", LookMode.Value, LookMode.Value);
+            providerOptions ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             Scribe_Collections.Look(ref backupEndpoints, "backupEndpoints", LookMode.Deep);
             backupEndpoints ??= new List<BackupEndpointEntry>();
             Scribe_Values.Look(ref forceJsonMode, "forceJsonMode", true);

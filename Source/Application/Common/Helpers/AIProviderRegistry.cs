@@ -54,12 +54,6 @@ namespace RimMind.Application.Common.Helpers
                     OwnerModId: RimMindOwnerConsts.CoreModId,
                     DefaultEndpoint: "https://api.openai.com/v1",
                     DefaultModelName: "gpt-4o-mini"));
-                RegisterCoreUnlocked(new AIProviderDescriptor(
-                    AIProviders.Player2,
-                    RequiresApiKey: false,
-                    SettingsTabId: null,
-                    DisplayLabelKey: "RimMind.Settings.Provider.Player2",
-                    OwnerModId: RimMindOwnerConsts.CoreModId));
             }
         }
 

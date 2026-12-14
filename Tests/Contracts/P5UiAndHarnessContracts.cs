@@ -115,9 +115,9 @@ namespace RimMind.Tests.Contracts
                     {
                         AIProviderRegistry.ResetToDefaults();
 
-                        // Built-in defaults: openai requires key, player2 does not; unregistered provider defaults to requiring key
+                        // Built-in default: only openai is pre-registered; unregistered providers default to requiring key until registered
                         Assert.True(AIProviderRegistry.RequiresApiKey("openai", null));
-                        Assert.False(AIProviderRegistry.RequiresApiKey("player2", null));
+                        Assert.True(AIProviderRegistry.RequiresApiKey("player2", null));
                         Assert.True(AIProviderRegistry.RequiresApiKey("extended_service", null));
                         Assert.Null(AIProviderRegistry.GetSettingsTabId("extended_service"));
 

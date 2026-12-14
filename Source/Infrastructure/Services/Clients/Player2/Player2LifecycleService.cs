@@ -1,10 +1,10 @@
-using RimMind.Application.Common.Interfaces;
-using RimMind.Application.Common.Interfaces.Client;
+using RimMind.Application.Common.Constants;
+using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Application.Common.Interfaces.Internal;
 
 namespace RimMind.Infrastructure.Services.Clients.Player2
 {
-    internal sealed class Player2LifecycleService : IPlayer2Lifecycle
+    internal sealed class Player2LifecycleService
     {
         private readonly ISettingsProvider? _settingsProvider;
 
@@ -30,5 +30,22 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
 
         public float CachedBalance => Player2Client.CachedJoulesBalance;
         public bool IsAvailable => Player2Client.CachedJoulesBalance >= 0;
+    }
+
+    internal sealed class Player2GameLifecycleService : IGameScopedService
+    {
+        public static readonly Player2GameLifecycleService Instance = new Player2GameLifecycleService();
+
+        public string Id => "core.player2.game_lifecycle";
+        public string OwnerModId => RimMindOwnerConsts.CoreModId;
+
+        public void OnGameStarted()
+        {
+        }
+
+        public void OnGameStopped()
+        {
+            Player2Client.StopHealthCheck();
+        }
     }
 }

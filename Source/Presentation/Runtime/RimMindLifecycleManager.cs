@@ -1,7 +1,7 @@
 using System;
 using RimMind.Application.Common.Interfaces;
-using RimMind.Application.Common.Interfaces.Client;
 using RimMind.Application.Common.Interfaces.Context;
+using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Application.Common.Interfaces.Flywheel;
 
 namespace RimMind.Presentation.Runtime
@@ -14,7 +14,7 @@ namespace RimMind.Presentation.Runtime
     {
         private readonly ITelemetryCollector _telemetry;
         private readonly IContextEngine _contextEngine;
-        private readonly IPlayer2Lifecycle? _player2Lifecycle;
+        private readonly IExtensionRegistry<IGameScopedService>? _gameScopedServices;
         private readonly IAgentBus _agentBus;
         private readonly IContextKeyRegistry? _keyRegistry;
         private volatile bool _isShutdown;
@@ -24,13 +24,13 @@ namespace RimMind.Presentation.Runtime
         public RimMindLifecycleManager(
             ITelemetryCollector telemetry,
             IContextEngine contextEngine,
-            IPlayer2Lifecycle? player2Lifecycle,
+            IExtensionRegistry<IGameScopedService>? gameScopedServices,
             IAgentBus agentBus,
             IContextKeyRegistry? keyRegistry = null)
         {
             _telemetry = telemetry;
             _contextEngine = contextEngine;
-            _player2Lifecycle = player2Lifecycle;
+            _gameScopedServices = gameScopedServices;
             _agentBus = agentBus;
             _keyRegistry = keyRegistry;
         }
@@ -43,8 +43,10 @@ namespace RimMind.Presentation.Runtime
             _contextEngine.Dispose();
             _keyRegistry?.Clear();
             _agentBus.ClearAllSubscribers();
-            _player2Lifecycle?.StopHealthCheck();
+            if (_gameScopedServices != null)
+            {
+                RimMindRuntimeGameComponent.NotifyGameStopped(_gameScopedServices);
+            }
         }
-
     }
 }

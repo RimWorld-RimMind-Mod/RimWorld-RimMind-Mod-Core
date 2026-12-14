@@ -14,6 +14,7 @@ using RimMind.Infrastructure.Services.Clients.Player2;
 using RimMind.Infrastructure.Services.Verse;
 using RimMind.Infrastructure.UI;
 using RimMind.Infrastructure.Verse;
+using RimMind.Presentation.Settings;
 using Verse;
 
 namespace RimMind.Infrastructure
@@ -32,7 +33,6 @@ namespace RimMind.Infrastructure
         public IGameMechanismRegistry MechanismRegistry { get; init; } = null!;
         public IWindowService WindowService { get; init; } = null!;
         public IAgentActiveChecker AgentActiveChecker { get; init; } = null!;
-        public IPlayer2Lifecycle Player2Lifecycle { get; init; } = null!;
         public IAIRequestTraceLog RequestTraceLog { get; init; } = null!;
     }
 
@@ -58,8 +58,6 @@ namespace RimMind.Infrastructure
 
             var agentActiveChecker = new AgentActiveChecker();
 
-            var player2Lifecycle = new Player2LifecycleService(settingsProvider);
-
             var requestTraceLog = new AIRequestTraceLog();
 
             return new InfrastructureServiceBag
@@ -72,16 +70,25 @@ namespace RimMind.Infrastructure
                 MechanismRegistry = mechanismRegistry,
                 WindowService = windowService,
                 AgentActiveChecker = agentActiveChecker,
-                Player2Lifecycle = player2Lifecycle,
                 RequestTraceLog = requestTraceLog
             };
         }
 
-        public static void RegisterBuiltinClientFactories(IExtensionRegistry<IAIClientFactory> registry,
-            ILogSink? logSink = null, IOpenAISettings? openAISettings = null)
+        public static void RegisterBuiltinClientFactories(
+            IExtensionRegistry<IAIClientFactory> registry,
+            ILogSink? logSink = null,
+            IOpenAISettings? openAISettings = null,
+            IExtensionRegistry<IProviderSettingsDrawer>? settingsDrawers = null,
+            IExtensionRegistry<IGameScopedService>? gameScopedServices = null,
+            ISettingsProvider? settingsProvider = null)
         {
             registry.Register(new OpenAIClientFactory(openAISettings, logSink));
-            registry.Register(new Player2ClientFactory(logSink));
+            Player2ProviderAdapter.Register(
+                registry,
+                settingsDrawers,
+                gameScopedServices,
+                settingsProvider,
+                logSink);
         }
     }
 }

@@ -52,8 +52,8 @@ namespace RimMind.Presentation.UI
             RuntimeServiceRef<IExtensionRegistry<IAIClientFactory>>.Required();
         private static readonly RuntimeServiceRef<ISettingsProvider> SettingsProvider =
             RuntimeServiceRef<ISettingsProvider>.Required();
-        private static readonly RuntimeServiceRef<IPlayer2Lifecycle> Player2Lifecycle =
-            RuntimeServiceRef<IPlayer2Lifecycle>.Optional();
+        private static readonly RuntimeServiceRef<IExtensionRegistry<IProviderSettingsDrawer>> ProviderDrawers =
+            RuntimeServiceRef<IExtensionRegistry<IProviderSettingsDrawer>>.Optional();
         private static readonly RuntimeServiceRef<IClientManager> ClientManager =
             RuntimeServiceRef<IClientManager>.Optional();
         private static readonly RuntimeServiceRef<IRequestQueue> RequestQueue =
@@ -66,7 +66,7 @@ namespace RimMind.Presentation.UI
             RimMindLayoutScope? scope = null)
         {
             var providerRegistry = ProviderRegistry.Resolve(runtimeScope);
-            var player2Lifecycle = Player2Lifecycle.ResolveOptional(runtimeScope);
+            var providerDrawers = ProviderDrawers.ResolveOptional(runtimeScope);
             int currentFrame = Time.frameCount;
             if (_lastDrawnFrame >= 0 && currentFrame > _lastDrawnFrame + 1)
             {
@@ -98,7 +98,7 @@ namespace RimMind.Presentation.UI
 
             DrawPresetsBar(listing, s);
 
-            DrawConnectionSection(listing, s, runtimeScope, providerRegistry, player2Lifecycle, scope);
+            DrawConnectionSection(listing, s, runtimeScope, providerRegistry, providerDrawers, scope);
             DrawGenerationSection(listing, s, scope);
             DrawPerformanceSection(listing, s, runtimeScope, scope);
             DrawInterfaceSection(listing, s, scope);
@@ -190,7 +190,7 @@ namespace RimMind.Presentation.UI
             ISettingsProvider s,
             RuntimeServiceScope runtimeScope,
             IExtensionRegistry<IAIClientFactory> providerRegistry,
-            IPlayer2Lifecycle? player2Lifecycle,
+            IExtensionRegistry<IProviderSettingsDrawer>? providerDrawers,
             RimMindLayoutScope? scope = null)
         {
             SettingsUIDrawer.DrawSectionHeader(listing, UiText.Get("RimMind.Settings.Section.Connection"));
@@ -201,13 +201,18 @@ namespace RimMind.Presentation.UI
             Rect row = listing.GetRect(28f);
             if (Widgets.ButtonText(row, GetActiveProviderDisplayLabel(s, providerRegistry)))
             {
-                OpenProviderSelectionMenu(s, providerRegistry, player2Lifecycle);
+                OpenProviderSelectionMenu(s, providerRegistry, providerDrawers);
             }
             TooltipHandler.TipRegion(row, providerDesc + "\n\n" + UiText.Get("RimMind.Settings.Provider.SelectTip"));
 
             listing.Gap(6f);
 
-            if (!string.IsNullOrEmpty(AIProviderRegistry.GetSettingsTabId(s.Provider)))
+            var customDrawer = FindProviderDrawer(providerDrawers, s.Provider);
+            if (customDrawer != null)
+            {
+                customDrawer.Draw(listing, s, scope);
+            }
+            else if (!string.IsNullOrEmpty(AIProviderRegistry.GetSettingsTabId(s.Provider)))
             {
                 DrawExtendedServiceSection(listing, s, providerRegistry, scope);
             }
@@ -217,12 +222,22 @@ namespace RimMind.Presentation.UI
             }
             else
             {
-                DrawPlayer2Section(listing, s, player2Lifecycle, scope);
+                listing.Label(GetActiveProviderDisplayLabel(s, providerRegistry));
             }
 
             listing.Gap(10f);
 
             DrawConnectionTestButton(listing, s, runtimeScope, providerRegistry);
+        }
+
+        private static IProviderSettingsDrawer? FindProviderDrawer(
+            IExtensionRegistry<IProviderSettingsDrawer>? providerDrawers,
+            string? providerId)
+        {
+            if (providerDrawers == null || string.IsNullOrWhiteSpace(providerId))
+                return null;
+            return providerDrawers.All.FirstOrDefault(d =>
+                string.Equals(d.ProviderId, providerId, StringComparison.OrdinalIgnoreCase));
         }
 
         internal static string GetActiveProviderDisplayLabel(
@@ -273,7 +288,7 @@ namespace RimMind.Presentation.UI
         private static void OpenProviderSelectionMenu(
             ISettingsProvider s,
             IExtensionRegistry<IAIClientFactory>? providerRegistry,
-            IPlayer2Lifecycle? player2Lifecycle)
+            IExtensionRegistry<IProviderSettingsDrawer>? providerDrawers)
         {
             var options = new List<FloatMenuOption>();
             var addedProviderIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -325,7 +340,7 @@ namespace RimMind.Presentation.UI
                     }
                     else
                     {
-                        SwitchToProvider(s, capturedFactory.ProviderId, player2Lifecycle);
+                        SwitchToProvider(s, capturedFactory.ProviderId, providerDrawers);
                     }
                 }));
             }
@@ -373,7 +388,7 @@ namespace RimMind.Presentation.UI
                     }
                     else
                     {
-                        SwitchToProvider(s, capturedId, player2Lifecycle);
+                        SwitchToProvider(s, capturedId, providerDrawers);
                     }
                 }));
             }
@@ -404,18 +419,16 @@ namespace RimMind.Presentation.UI
         internal static void SwitchToProvider(
             ISettingsProvider s,
             string providerId,
-            IPlayer2Lifecycle? player2Lifecycle)
+            IExtensionRegistry<IProviderSettingsDrawer>? providerDrawers = null)
         {
             RuntimeServiceScope operationScope = RuntimeServiceHub.Shared.Capture();
             var currentSettings = SettingsProvider.Resolve(operationScope);
-            var currentRegistry = ProviderRegistry.Resolve(operationScope);
-            var currentPlayer2Lifecycle = player2Lifecycle ?? Player2Lifecycle.ResolveOptional(operationScope);
+            var drawers = providerDrawers ?? ProviderDrawers.ResolveOptional(operationScope);
             var currentClientManager = ClientManager.ResolveOptional(operationScope);
             var prev = currentSettings.Provider;
             currentSettings.Provider = providerId;
             currentSettings.Persist();
-            if (!AIProviderRegistry.RequiresApiKey(providerId, currentRegistry))
-                currentPlayer2Lifecycle?.CheckStatusAndNotify();
+            FindProviderDrawer(drawers, providerId)?.OnSelected(currentSettings);
             if (prev != providerId)
                 currentClientManager?.InvalidateCache();
         }
@@ -747,60 +760,6 @@ namespace RimMind.Presentation.UI
                 list[moveDownIdx + 1] = list[moveDownIdx];
                 list[moveDownIdx] = tmp;
                 s.Persist();
-            }
-        }
-
-        private static void DrawPlayer2Section(
-            Listing_Standard listing,
-            ISettingsProvider s,
-            IPlayer2Lifecycle? player2Lifecycle,
-            RimMindLayoutScope? scope = null)
-        {
-            listing.LabelWithTooltip(UiText.Get("RimMind.Settings.Provider.Player2"), UiText.Get("RimMind.Settings.Player2.Desc"));
-            listing.Gap(4f);
-
-            string player2ApiKeyDesc = UiText.Get("RimMind.Settings.Player2.ApiKeyDesc");
-            string player2Key = s.ApiKey ?? string.Empty;
-            SettingsUIDrawer.DrawSecretField(
-                listing,
-                UiText.Get("RimMind.Settings.ApiKey") + " (" + UiText.Get("RimMind.Settings.Player2.ApiKeyOptional") + ")",
-                ref player2Key,
-                ref _showApiKey,
-                player2ApiKeyDesc);
-            s.ApiKey = player2Key;
-
-            listing.Gap(4f);
-            {
-                Rect checkBtnRow = listing.GetRect(28f);
-                if (Widgets.ButtonText(checkBtnRow, UiText.Get("RimMind.Settings.Player2.CheckLocal")))
-                    player2Lifecycle?.CheckStatusAndNotify();
-            }
-
-            listing.Gap(4f);
-            string remoteUrlDesc = UiText.Get("RimMind.Settings.Player2.RemoteUrl.Desc");
-            listing.LabelWithTooltip(UiText.Get("RimMind.Settings.Player2.RemoteUrl"), remoteUrlDesc);
-            string remoteUrl = listing.TextEntryWithTooltip(s.GetProviderOption("player2.remote_url"), remoteUrlDesc);
-            s.SetProviderOption("player2.remote_url", remoteUrl);
-
-            listing.Gap(4f);
-            {
-                float balance = player2Lifecycle?.CachedBalance ?? -1;
-                string balanceText;
-                if (balance >= 0)
-                {
-                    const string balanceKey = "RimMind.Settings.Player2.BalanceJoules";
-                    string formatted = UiText.Format(balanceKey, balance.ToString("F2"));
-                    balanceText = formatted == balanceKey ? $"Joules: {balance:F2}" : formatted;
-                }
-                else
-                {
-                    balanceText = UiText.Get("RimMind.Settings.Player2.BalanceUnknown", "Balance: unknown");
-                }
-                listing.Label(balanceText);
-
-                Rect refreshRow = listing.GetRect(28f);
-                if (Widgets.ButtonText(refreshRow, UiText.Get("RimMind.Settings.Player2.RefreshBalance")))
-                    player2Lifecycle?.RefreshBalance();
             }
         }
 

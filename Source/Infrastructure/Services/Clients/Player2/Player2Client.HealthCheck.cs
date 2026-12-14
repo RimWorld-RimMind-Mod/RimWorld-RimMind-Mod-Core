@@ -12,8 +12,8 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
 {
     public partial class Player2Client
     {
-        private const int HealthCheckIntervalMs = RimMindDefaults.Player2HealthCheckIntervalMs;
-        private const int MinHealthCheckIntervalSec = RimMindDefaults.Player2MinHealthCheckIntervalSec;
+        private const int HealthCheckIntervalMs = Player2Defaults.HealthCheckIntervalMs;
+        private const int MinHealthCheckIntervalSec = Player2Defaults.MinHealthCheckIntervalSec;
         private const int LocalAvailabilityTimeoutSec = 2;
 
         private static readonly object _healthCheckLock = new object();

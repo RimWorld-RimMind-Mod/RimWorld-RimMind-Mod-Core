@@ -108,19 +108,27 @@ namespace RimMind.Tests.Contracts
             Assert.Contains("\"model\":\"deepseek-v4.1-flash-free\"", requestJsonPayloads[1]);
             Assert.Contains("\"max_tokens\":800", requestJsonPayloads[1]);
 
-            // Verify OpenCodeHeaderDecorator injects x-opencode-session via HttpRequestDecorationContext
-            HttpTransport.RegisterDecorator(OpenCodeHeaderDecorator.Instance);
-            using var decoratedReq = new HttpRequestMessage(HttpMethod.Post, "https://opencode.ai/zen/go/v1/chat/completions");
-            HttpTransport.ApplyDecorators(
-                decoratedReq,
-                new HttpRequestDecorationContext(
-                    Url: "https://opencode.ai/zen/go/v1/chat/completions",
-                    AuthHeader: "Bearer oc_sk_test_placeholder",
-                    RequestId: "req-1",
-                    NpcId: "NPC-101",
-                    Provider: "opencode"));
-            Assert.True(decoratedReq.Headers.Contains("x-opencode-session"));
-            Assert.Contains("rimmind-NPC-101", string.Join(",", decoratedReq.Headers.GetValues("x-opencode-session")));
+            // Verify extensible IHttpRequestDecorator injects headers via HttpRequestDecorationContext
+            var testDecorator = new InlineTestDecorator("test.failover.header", "x-test-session");
+            HttpTransport.RegisterDecorator(testDecorator);
+            try
+            {
+                using var decoratedReq = new HttpRequestMessage(HttpMethod.Post, "https://opencode.ai/zen/go/v1/chat/completions");
+                HttpTransport.ApplyDecorators(
+                    decoratedReq,
+                    new HttpRequestDecorationContext(
+                        Url: "https://opencode.ai/zen/go/v1/chat/completions",
+                        AuthHeader: "Bearer oc_sk_test_placeholder",
+                        RequestId: "req-1",
+                        NpcId: "NPC-101",
+                        Provider: "opencode"));
+                Assert.True(decoratedReq.Headers.Contains("x-test-session"));
+                Assert.Contains("rimmind-NPC-101", string.Join(",", decoratedReq.Headers.GetValues("x-test-session")));
+            }
+            finally
+            {
+                HttpRequestDecoratorRegistry.Unregister(testDecorator.Id);
+            }
 
             // 2nd request within 60s cooldown: Primary is isolated, so it routes directly to Backup #1!
             var secondResult = await client.SendAsync(CreateEnvelope("req-2"));
@@ -492,6 +500,22 @@ namespace RimMind.Tests.Contracts
                     return len;
                 }
                 throw new IOException("Connection reset mid-stream");
+            }
+        }
+
+        private sealed class InlineTestDecorator : IHttpRequestDecorator
+        {
+            private readonly string _headerName;
+            public InlineTestDecorator(string id, string headerName)
+            {
+                Id = id;
+                _headerName = headerName;
+            }
+            public string Id { get; }
+            public void Decorate(HttpRequestMessage request, HttpRequestDecorationContext context)
+            {
+                if (!string.IsNullOrEmpty(context.NpcId))
+                    request.Headers.TryAddWithoutValidation(_headerName, "rimmind-" + context.NpcId);
             }
         }
     }

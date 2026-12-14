@@ -96,14 +96,22 @@ namespace RimMind.Core.ArchTests.Contracts
                         violations.Count == 0,
                         $"Core must not hardcode RimMind-Actions tool IDs or prefixes:{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
                 }),
-                ("RimMindRuntimeGameComponent.NotifyGameStopped uses pure IGameScopedService dispatch without Player2 hardcoding", () =>
+                ("RimMindRuntimeGameComponent and Presentation/Application stay free of Player2 UI/lifecycle hardcoding", () =>
                 {
                     string compPath = Path.Combine(sourceRoot, "Presentation", "Runtime", "RimMindRuntimeGameComponent.cs");
                     string code = ArchTestExtensions.StripComments(File.ReadAllText(compPath));
-                    int start = code.IndexOf("internal static void NotifyGameStopped", StringComparison.Ordinal);
-                    Assert.True(start >= 0, "NotifyGameStopped method must exist");
-                    string methodBody = ArchTestExtensions.ExtractBraceBalancedBlock(code, start);
-                    Assert.DoesNotContain("Player2GameLifecycleService", methodBody, StringComparison.Ordinal);
+                    Assert.DoesNotContain("Player2GameLifecycleService", code, StringComparison.Ordinal);
+                    Assert.DoesNotContain("Player2Client", code, StringComparison.Ordinal);
+
+                    string apiTabPath = Path.Combine(sourceRoot, "Presentation", "UI", "ApiTabDrawer.cs");
+                    string apiTabCode = ArchTestExtensions.StripComments(File.ReadAllText(apiTabPath));
+                    Assert.DoesNotContain("DrawPlayer2Section", apiTabCode, StringComparison.Ordinal);
+                    Assert.DoesNotContain("IPlayer2Lifecycle", apiTabCode, StringComparison.Ordinal);
+                    Assert.Contains("IProviderSettingsDrawer", apiTabCode, StringComparison.Ordinal);
+
+                    string settingsPath = Path.Combine(sourceRoot, "Presentation", "Settings", "RimMindCoreSettings.cs");
+                    string settingsCode = ArchTestExtensions.StripComments(File.ReadAllText(settingsPath));
+                    Assert.DoesNotContain("player2RemoteUrl", settingsCode, StringComparison.Ordinal);
                 }),
                 ("Application layer contains zero Infrastructure/Verse adapter string leaks", () =>
                 {
@@ -170,8 +178,7 @@ namespace RimMind.Core.ArchTests.Contracts
 
         private static bool IsAllowedVendorAdapterPath(string relativeSlashPath)
         {
-            return relativeSlashPath.StartsWith("Infrastructure/Services/Clients/OpenAI/", StringComparison.OrdinalIgnoreCase)
-                || relativeSlashPath.StartsWith("Infrastructure/Services/Clients/Player2/", StringComparison.OrdinalIgnoreCase);
+            return relativeSlashPath.StartsWith("Infrastructure/Services/Clients/Player2/", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

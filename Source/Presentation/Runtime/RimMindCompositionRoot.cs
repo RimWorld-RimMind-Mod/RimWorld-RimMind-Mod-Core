@@ -85,7 +85,6 @@ namespace RimMind.Presentation.Runtime
             public ITranslationService TranslationService { get => ResolveRequired<ITranslationService>(); init => _overrides[typeof(ITranslationService)] = value; }
             public IGameMechanismRegistry MechanismRegistry { get => ResolveRequired<IGameMechanismRegistry>(); init => _overrides[typeof(IGameMechanismRegistry)] = value; }
             public IWindowService? WindowService { get => ResolveOptional<IWindowService>(); init => _overrides[typeof(IWindowService)] = value; }
-            public IPlayer2Lifecycle Player2Lifecycle { get => ResolveRequired<IPlayer2Lifecycle>(); init => _overrides[typeof(IPlayer2Lifecycle)] = value; }
 
             // Presentation layer services
             public IProviderRegistry ProviderRegistry { get => ResolveRequired<IProviderRegistry>(); init => _overrides[typeof(IProviderRegistry)] = value; }
@@ -259,7 +258,10 @@ namespace RimMind.Presentation.Runtime
                 ClientComposition.RegisterBuiltinClientFactories(
                     clientServices.ClientFactoryRegistry,
                     logSink,
-                    openAISettings ?? resolvedSettings as IOpenAISettings);
+                    openAISettings ?? resolvedSettings as IOpenAISettings,
+                    extensions.GetExtensionRegistry<IProviderSettingsDrawer>(),
+                    extensions.GetExtensionRegistry<IGameScopedService>(),
+                    resolvedSettings);
                 var remoteSync = ClientComposition.ComposeRemoteSync(services, logSink);
                 UiComposition.RegisterRemoteSyncSettingsTab(
                     extensions.GetExtensionRegistry<ISettingsTab>(),
@@ -271,7 +273,7 @@ namespace RimMind.Presentation.Runtime
                 var lifecycle = new RimMindLifecycleManager(
                     result.Telemetry,
                     result.ContextEngine,
-                    result.Player2Lifecycle,
+                    extensions.GetExtensionRegistry<IGameScopedService>(),
                     result.AgentBus,
                     result.ContextKeyRegistry);
                 var extensionManager = new RimMindExtensionManager(
