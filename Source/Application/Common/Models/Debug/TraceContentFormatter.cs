@@ -12,7 +12,7 @@ namespace RimMind.Application.Common.Models.Debug
     /// </summary>
     public static class TraceContentFormatter
     {
-        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(50);
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 
         private static readonly Regex TagBreakRegex = new Regex(
             @"(?<close></(?:Thought|Action|Param|tool_call_results|perceptions|behavior_history|scope)>)(?!\r|\n)",
