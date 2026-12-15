@@ -14,10 +14,6 @@ namespace RimMind.Domain.Events
         MoodThreshold,
         NeedCritical,
         MentalStateWarning,
-        InformationDiffusion,
-        SocialEventProposed,
-        TraitEvolution,
-        Dream,
         DecisionFailed,
         WorkflowPhaseChange
     }

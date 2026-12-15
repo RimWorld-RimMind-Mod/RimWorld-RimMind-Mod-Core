@@ -9,8 +9,8 @@
   <a href="https://rimworldgame.com/"><img src="https://img.shields.io/badge/RimWorld-1.6%20%7C%201.7-brightgreen.svg" alt="RimWorld 1.6 | 1.7"></a>
   <a href="https://github.com/pardeike/Harmony"><img src="https://img.shields.io/badge/Harmony-2.x%20%7C%203.x-blue.svg" alt="Harmony 2.x | 3.x"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-4.8%20%7C%2010.0%20%7C%20C%23%2010-purple.svg" alt="C# 10 / .NET 4.8 | 10.0"></a>
-  <a href="#"><img src="https://img.shields.io/badge/架构契约测试-100%25%20通过-success.svg" alt="架构测试"></a>
-  <a href="#"><img src="https://img.shields.io/badge/单元测试-110%2B%20通过-success.svg" alt="单元测试"></a>
+  <a href="#"><img src="https://img.shields.io/badge/架构契约测试-通过-success.svg" alt="架构测试"></a>
+  <a href="#"><img src="https://img.shields.io/badge/单元与集成测试-通过-success.svg" alt="单元与集成测试"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/开源协议-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
@@ -25,9 +25,9 @@
 **RimMind-Core** 为整个 RimMind 模组套件提供底层 AI 基础设施、整洁架构运行时（`Domain` / `Application` / `Infrastructure` / `Presentation`）与公共契约边界（`RimMindAPI`）。所有玩法子模组（`Actions`、`Advisor`、`Dialogue`、`Memory`、`Personality`、`Storyteller`、桥接模组与 `Extension-ModelService`）均严格且仅依赖 `RimMind-Core` 的公开公共 API。
 
 ### 核心特性
-- **4-Zone KV-Cache 深度前缀优化**：将不变的世界观规则（Zone 1）与小人永久档案（Zone 2）固定在前缀，将历史（Zone 3）与易变的环境时间天气（Zone 4）隔离在报文末尾，实现 80%+ 的前缀缓存命中率。
-- **三层智能体自治分级治理（`RimMindAPI.Autonomy`）**：按五大自治领域（`Survival` 生存、`Work` 劳作、`Social` 社交、`Colony` 殖民地、`Governance` 统治）与三档自治级别（`Auto` 自动执行、`AutoWithNotify` 自动并通知、`RecommendOnly` 仅建议审批）结合 `ToolManifest.RiskLevel` 精准门控智能体动作。
-- **供应商无关引擎核心不变量（`ReasoningEffort` / `ContentFiltered` / `ISpeechSynthesizer` / `ISpeechRecognizer`）**：在 Domain 与 Application 层纯抽象定义思考预算控制、内容风控不重试/不熔断语义、账单配额失效隔离及正交语音合成/识别扩展端口，零厂商硬编码。
+- **4-Zone KV-Cache 深度前缀优化**：将不变的世界观与工具规则（Zone 1）及稳定档案（Zone 2）固定在前缀，将滚动历史（Zone 3）与易变状态尾段（Zone 4）隔离在报文末尾，配合显式比例/Token 单位分离的 `ContextBudgetLimit` 与半衰期衰减调度器。
+- **三态智能体自治分级治理（`RimMindAPI.Autonomy`）**：按六大内置领域（`EmergencySurvival`、`ResourceMarking`、`WorktableBills`、`BlueprintPlacement`、`HighRiskOperations`、`WorkPriorityModification`，另支持自定义领域）与三档自治级别（`Disabled` 禁用、`RequireApproval` 需审批、`FullAutonomous` 完全自主）结合 `ToolManifest.RiskLevel` 精准门控智能体动作。
+- **统一游戏事件总线与可插拔 Provider 适配（`RimMindAPI.GameEvents`、`IProviderSettingsDrawer`）**：在 Core 中统一挂载高频 RimWorld Harmony 钩子（`SkillRecord.Learn`、`AddHediff`、`IncidentWorker.TryExecute`、`Pawn.Kill`、`FloatMenuMakerMap.GetOptions` 及 `RegisterHumanlikeComp<T>()`）；同时在 Domain/Application 层保持供应商无关语义（`ReasoningEffort`、`ContentFiltered`、`ClientQuotaOrAuthFailure`），具体厂商 UI 与请求头扩展通过 `IProviderSettingsDrawer` 与 `IHttpRequestDecorator` 解耦。
 - **原生 ToolCall 注册中心与渐进式工具发现（`query_tool_help`）**：强类型工具定义配合 `QueryToolHelpTool` 按需加载详细参数 Schema，大幅压缩常驻 Prompt Token 消耗并彻底杜绝 Markdown 格式解析错误。
 - **主备端点容灾与异步优先级请求队列**：纯后台线程执行 HTTP/JSON 请求，内置 `BackupEndpointNode` 主备节点自动故障转移、仅针对真实传输故障计数的 `CircuitBreakerMiddleware` 断路器，并通过 `RequestCompletionInbox` 在主线程安全消费 Unity/Verse 副作用。
 - **Pawn 存活与生命周期守卫（`RimMindPawnLookup`）**：提供线程安全的 Pawn 索引与销毁驱逐机制（`IsActiveSpawnedColonist`、`IsEligibleColonist`、`IsActiveColonyAnimal`、`UncachePawn`），杜绝阵亡、离图或囚犯 Pawn 产生幽灵请求。
@@ -67,8 +67,8 @@ flowchart TD
 
     subgraph Network ["网络层 (后台线程)"]
         ClientFactory["IAIClientFactory / 工厂服务"]
-        OpenAI["OpenAI / DeepSeek + BackupEndpointNode 主备容灾"]
-        Player2["Player2 本地/云端客户端"]
+        OpenAI["OpenAI 兼容端点 + BackupEndpointNode 主备容灾"]
+        Adapters["可插拔 Provider 适配器 (IProviderSettingsDrawer)"]
     end
 
     Submodules -->|仅依赖公共 API| API
@@ -79,7 +79,7 @@ flowchart TD
     F8Hub --> Queue
     Queue --> ClientFactory
     ClientFactory --> OpenAI
-    ClientFactory --> Player2
+    ClientFactory --> Adapters
 ```
 
 ---
@@ -106,7 +106,7 @@ flowchart TD
 | **AI Provider** | `openai` | 支持 OpenAI 兼容端点、DeepSeek、Player2 与扩展网关 |
 | **API 端点与备用节点** | `https://api.openai.com/v1` | 主 OpenAI Chat Completions URL 及 `BackupEndpointNode` 自动故障转移列表 |
 | **模型名称** | `gpt-4o-mini` | 目标大语言模型标识符（如 `gpt-4o-mini`、`deepseek-chat`、本地 Ollama 模型等） |
-| **智能体自治策略** | 按领域分级 | 独立配置五大领域（`Survival`/`Work`/`Social`/`Colony`/`Governance`）的自治级别（`Auto`/`AutoWithNotify`/`RecommendOnly`） |
+| **智能体自治策略** | 按领域分级 | 独立配置六大领域（`EmergencySurvival`/`ResourceMarking`/`WorktableBills`/`BlueprintPlacement`/`HighRiskOperations`/`WorkPriorityModification`）的自治级别（`Disabled`/`RequireApproval`/`FullAutonomous`） |
 | **最大并发请求数** | `3` | 同时发送给大模型的请求上限（1~10） |
 | **请求超时** | `120秒` | 等待 AI 响应的最大超时时限（10~300秒） |
 | **请求悬浮窗** | `开启` | 屏幕右下角实时显示请求处理状态与迷你胶囊 |
@@ -118,12 +118,15 @@ flowchart TD
 
 在仓库根目录下运行单元测试与架构守护契约测试：
 
-```powershell
-# 运行全部单元测试
-dotnet test RimMind-Core/Tests/RimMindCore.Tests.csproj -c Release
+```bash
+# 运行单元测试、架构契约测试与集成测试
+dotnet test Tests/RimMindCore.Tests.csproj -c Release
+dotnet test ArchTests/RimMindCore.ArchTests.csproj -c Release
+dotnet test IntegrationTests/RimMindCore.Integration.Tests.csproj -c Release
 
-# 运行架构守卫契约测试
-dotnet test RimMind-Core/ArchTests/RimMindCore.ArchTests.csproj -c Release
+# 构建正式 Core DLL 与可选 DevHarness 测试程序集
+dotnet build Source/RimMindCore.csproj -c Release
+dotnet build DevHarness/RimMindDevHarness.csproj -c Release
 ```
 
 ---

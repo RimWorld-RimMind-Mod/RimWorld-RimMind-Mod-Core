@@ -131,7 +131,7 @@ namespace RimMind.Tests.Contracts
                 ReadSource("Infrastructure/UI/DebugActions/AICoreDebugActions.Requests.cs"),
                 ReadSource("Infrastructure/UI/DebugActions/AICoreDebugActions.ContextAndAgents.cs"),
                 ReadSource("Infrastructure/UI/DebugActions/AICoreDebugActions.Windows.cs"),
-                ReadSource("Infrastructure/UI/DebugActions/AICoreDebugActions.Autotests.cs"),
+                ReadCoreFile("DevHarness/AICoreDebugActions.Autotests.cs"),
             });
 
         private static string ReadSource(string relativePath) =>

@@ -13,8 +13,8 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
 {
     public partial class Player2Client
     {
-        private const int RawRequestTimeoutSec = RimMindDefaults.Player2RawRequestTimeout;
-        private const int RawRequestPollingDelayMs = RimMindDefaults.Player2RawRequestPollingDelay;
+        private const int RawRequestTimeoutSec = Player2Defaults.RawRequestTimeoutSec;
+        private const int RawRequestPollingDelayMs = Player2Defaults.RawRequestPollingDelayMs;
 
         public async Task<RawResponse> SendRawAsync(string path, string jsonBody)
         {

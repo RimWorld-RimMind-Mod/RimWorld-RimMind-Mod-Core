@@ -46,8 +46,6 @@ namespace RimMind.Tests.Contracts
             var extensions = Assert.IsAssignableFrom<IProactiveExtensions>(mode);
             Assert.Null(extensions.ReflectionStrategy);
             Assert.Null(extensions.DailyPlanner);
-            Assert.Null(extensions.SocialEventOrganizer);
-            Assert.Null(extensions.TraitEvolutionEngine);
             Assert.NotNull(registry.FindById(AgentModeId.Reactive.Value));
         }
 

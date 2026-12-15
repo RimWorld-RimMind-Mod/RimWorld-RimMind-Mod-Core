@@ -59,6 +59,12 @@ namespace RimMind.Application.Common.Models
         /// <summary>Default context budget ratio (fraction of total budget used for context).</summary>
         public const float DefaultContextBudget = 0.6f;
 
+        /// <summary>Minimum allowed context budget ratio.</summary>
+        public const float MinContextBudgetRatio = 0.3f;
+
+        /// <summary>Maximum allowed context budget ratio.</summary>
+        public const float MaxContextBudgetRatio = 1.0f;
+
         /// <summary>Default total token budget for context orchestration.</summary>
         public const int DefaultTotalBudget = 4000;
 
@@ -112,34 +118,6 @@ namespace RimMind.Application.Common.Models
         /// <summary>Maximum number of context cache entries.</summary>
         public const int MaxCacheEntries = 100;
 
-        // Player2 settings
-        /// <summary>Default local port for Player2 app.</summary>
-        public const int Player2LocalPort = 4315;
-
-        /// <summary>Timeout in seconds for Player2 structured requests (local).</summary>
-        public const int Player2StructuredTimeout = 300;
-
-        /// <summary>Polling delay in milliseconds for Player2 structured requests.</summary>
-        public const int Player2StructuredPollingDelay = 100;
-
-        /// <summary>Timeout in seconds for Player2 balance queries.</summary>
-        public const int Player2BalanceQueryTimeout = 10;
-
-        /// <summary>Polling delay in milliseconds for Player2 balance queries.</summary>
-        public const int Player2BalancePollingDelay = 100;
-
-        /// <summary>Timeout in seconds for Player2 raw requests.</summary>
-        public const int Player2RawRequestTimeout = 30;
-
-        /// <summary>Polling delay in milliseconds for Player2 raw requests.</summary>
-        public const int Player2RawRequestPollingDelay = 50;
-
-        /// <summary>Health check interval in milliseconds for Player2.</summary>
-        public const int Player2HealthCheckIntervalMs = 60000;
-
-        /// <summary>Minimum interval in seconds between Player2 health checks.</summary>
-        public const int Player2MinHealthCheckIntervalSec = 60;
-
         // UI settings
         /// <summary>Maximum number of history rounds displayed in UI.</summary>
         public const int MaxHistoryRounds = 20;
@@ -191,13 +169,6 @@ namespace RimMind.Application.Common.Models
         // History compression
         /// <summary>Threshold entry count for history compression.</summary>
         public const int HistoryCompressThreshold = 150;
-
-        // Embed cache
-        /// <summary>Maximum block entries in embed cache.</summary>
-        public const int EmbedMaxBlockEntries = 200;
-
-        /// <summary>Maximum entry items in embed cache.</summary>
-        public const int EmbedMaxEntryItems = 500;
 
         /// <summary>Maximum embedding snapshot records per NPC.</summary>
         public const int EmbedMaxRecordsPerNpc = 500;

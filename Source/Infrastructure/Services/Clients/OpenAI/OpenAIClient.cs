@@ -21,11 +21,6 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
 {
     public partial class OpenAIClient : IAIClient
     {
-        static OpenAIClient()
-        {
-            HttpTransport.RegisterDecorator(OpenCodeHeaderDecorator.Instance);
-        }
-
         public delegate Task<(string body, long statusCode)> HttpPostDelegate(
             string url,
             string jsonBody,

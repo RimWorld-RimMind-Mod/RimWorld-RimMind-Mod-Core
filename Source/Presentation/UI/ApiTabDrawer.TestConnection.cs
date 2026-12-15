@@ -50,8 +50,9 @@ namespace RimMind.Presentation.UI
             }
             else if (!AIProviderRegistry.RequiresApiKey(s.Provider, providerRegistry))
             {
+                var customDrawer = FindProviderDrawer(ProviderDrawers.ResolveOptional(runtimeScope), s.Provider);
                 stage = "keyless-provider-client";
-                notConfiguredKey = "RimMind.Settings.Player2.NotAvailable";
+                notConfiguredKey = customDrawer?.NotAvailableTranslationKey ?? "RimMind.Settings.Status.NotConfigured";
                 requireConfiguredClient = false;
             }
             else
@@ -259,7 +260,6 @@ namespace RimMind.Presentation.UI
             return providerId?.ToLowerInvariant() switch
             {
                 "openai" => "OpenAI",
-                "player2" => "Player2",
                 _ => providerId ?? string.Empty
             };
         }

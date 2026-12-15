@@ -144,15 +144,19 @@ namespace RimMind.Tests.Contracts
                     Assert.Contains("second:stop", events);
                     Assert.Contains("third:stop", events);
                 }),
-                ("Player2GameLifecycleService is registered as an IGameScopedService and StopGameServices routes through NotifyGameStopped", () =>
+                ("Player2 adapter registers its IGameScopedService and IProviderSettingsDrawer through generic extension seams", () =>
                 {
                     string gameCompSource = ReadSource("Presentation/Runtime/RimMindRuntimeGameComponent.cs");
                     string clientCompSource = ReadSource("Presentation/Runtime/Composition/ClientComposition.cs");
+                    string adapterSource = ReadSource("Infrastructure/Services/Clients/Player2/Player2ProviderAdapter.cs");
+                    string lifecycleSource = ReadSource("Infrastructure/Services/Clients/Player2/Player2LifecycleService.cs");
 
-                    Assert.Contains("class Player2GameLifecycleService : IGameScopedService", gameCompSource, StringComparison.Ordinal);
+                    Assert.DoesNotContain("Player2GameLifecycleService", gameCompSource, StringComparison.Ordinal);
                     Assert.Contains("NotifyGameStopped();", gameCompSource, StringComparison.Ordinal);
                     Assert.Contains("extensions.GetExtensionRegistry<IGameScopedService>()", clientCompSource, StringComparison.Ordinal);
-                    Assert.Contains("Player2GameLifecycleService.Instance", clientCompSource, StringComparison.Ordinal);
+                    Assert.Contains("extensions.GetExtensionRegistry<IProviderSettingsDrawer>()", clientCompSource, StringComparison.Ordinal);
+                    Assert.Contains("class Player2GameLifecycleService : IGameScopedService", lifecycleSource, StringComparison.Ordinal);
+                    Assert.Contains("Player2GameLifecycleService.Instance", adapterSource, StringComparison.Ordinal);
                 }));
         }
 

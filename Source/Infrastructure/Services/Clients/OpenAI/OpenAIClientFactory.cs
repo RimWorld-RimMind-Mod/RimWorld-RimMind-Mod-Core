@@ -14,7 +14,6 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
 
         static OpenAIClientFactory()
         {
-            HttpTransport.RegisterDecorator(OpenCodeHeaderDecorator.Instance);
             RegisterDefaultPresets();
         }
 
@@ -28,14 +27,6 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                 DisplayLabelKey: "RimMind.Settings.Provider.OpenAIOfficial",
                 FallbackLabel: "OpenAI",
                 HostMatchSubstring: "api.openai.com"));
-            AIProviderRegistry.RegisterPreset(new AIProviderPreset(
-                Id: "openai_deepseek",
-                ProviderId: AIProviders.OpenAI,
-                Endpoint: "https://api.deepseek.com/v1",
-                ModelName: "deepseek-flash",
-                DisplayLabelKey: "RimMind.Settings.Provider.DeepSeek",
-                FallbackLabel: "DeepSeek",
-                HostMatchSubstring: "deepseek.com"));
             AIProviderRegistry.RegisterPreset(new AIProviderPreset(
                 Id: "openai_ollama",
                 ProviderId: AIProviders.OpenAI,

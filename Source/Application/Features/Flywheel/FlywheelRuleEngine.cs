@@ -43,7 +43,7 @@ namespace RimMind.Application.Features.Flywheel
             if (budget <= 0f) return;
 
             float avgTokens = totalTokens / tokenSampleCount;
-            float ratio = avgTokens / (budget * RimMindDefaults.MaxTokens);
+            float ratio = avgTokens / (budget * RimMindDefaults.DefaultTotalBudget);
 
             if (ratio > 0.9f)
             {
@@ -67,28 +67,36 @@ namespace RimMind.Application.Features.Flywheel
                 float budget = _store.Get("ContextBudget");
                 if (budget <= 0f) return recommendations;
 
-                float ratio = avgTokens / (budget * RimMindDefaults.MaxTokens);
+                float ratio = avgTokens / (budget * RimMindDefaults.DefaultTotalBudget);
                 if (ratio > 0.9f)
                 {
-                    recommendations.Add(new ParameterRecommendation
+                    float recommended = Math.Min(RimMindDefaults.MaxContextBudgetRatio, budget * 1.1f);
+                    if (recommended > budget)
                     {
-                        Target = "ContextBudget",
-                        CurrentValue = budget,
-                        RecommendedValue = Math.Min(2.0f, budget * 1.1f),
-                        Confidence = 0.8f,
-                        Reason = "Token usage ratio > 90%, increasing budget"
-                    });
+                        recommendations.Add(new ParameterRecommendation
+                        {
+                            Target = "ContextBudget",
+                            CurrentValue = budget,
+                            RecommendedValue = recommended,
+                            Confidence = 0.8f,
+                            Reason = "Token usage ratio > 90%, increasing budget"
+                        });
+                    }
                 }
                 else if (ratio < 0.3f)
                 {
-                    recommendations.Add(new ParameterRecommendation
+                    float recommended = Math.Max(RimMindDefaults.MinContextBudgetRatio, budget * 0.9f);
+                    if (recommended < budget)
                     {
-                        Target = "ContextBudget",
-                        CurrentValue = budget,
-                        RecommendedValue = Math.Max(0.3f, budget * 0.9f),
-                        Confidence = 0.6f,
-                        Reason = "Token usage ratio < 30%, decreasing budget"
-                    });
+                        recommendations.Add(new ParameterRecommendation
+                        {
+                            Target = "ContextBudget",
+                            CurrentValue = budget,
+                            RecommendedValue = recommended,
+                            Confidence = 0.6f,
+                            Reason = "Token usage ratio < 30%, decreasing budget"
+                        });
+                    }
                 }
             }
 

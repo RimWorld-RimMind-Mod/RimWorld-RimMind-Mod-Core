@@ -8,7 +8,6 @@ namespace RimMind.Application.Common.Interfaces.Context
         int GetL0CacheCount();
         int GetL1BlockCacheCount();
         int GetDiffStoreCount();
-        int GetEmbedCacheCount();
         void ResetCaches();
         void TouchCache(string cacheKey);
     }

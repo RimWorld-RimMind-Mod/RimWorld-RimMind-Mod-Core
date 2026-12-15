@@ -45,14 +45,6 @@ namespace RimMind.Presentation.Context
             }, null, ct: ct);
         }
 
-        private static bool IsAdvisorOwnedScenario(string? scenario)
-            => string.Equals(scenario, ScenarioIds.Decision, StringComparison.Ordinal)
-                || string.Equals(scenario, ScenarioIds.AdvisorDecision, StringComparison.Ordinal);
-
-        private static bool IsDialogueOwnedScenario(string? scenario)
-            => string.Equals(scenario, ScenarioIds.Dialogue, StringComparison.Ordinal)
-                || string.Equals(scenario, ScenarioIds.CrisisDialogue, StringComparison.Ordinal);
-
         public static void RegisterAll(IContextKeyRegistry registry,
             ITranslationService? translationService = null,
             IContextKeyProvider? contextKeyProvider = null,
@@ -68,39 +60,14 @@ namespace RimMind.Presentation.Context
                 return translationService.Translate(key, args[0], args[1], args[2]);
             }
 
-            // ── L0_Static (stalenessTicks: 0 — always fresh, scenario-dependent) ──
+            // ── L0_Static (stalenessTicks: 0 — base fallbacks; submodules override per-scenario via higher priority + TargetScenario) ──
 
             registry.Register(new ContextProviderDef(
                 key: "system_instruction",
                 layer: ContextLayer.L0_Static,
-                priority: 1.0f,
+                priority: 0.5f,
                 provider: async (pctx, ct) =>
                 {
-                    // Submodule-owned scenarios supply their own system instructions.
-                    if (IsAdvisorOwnedScenario(pctx.Scenario) || IsDialogueOwnedScenario(pctx.Scenario))
-                        return null;
-                    if (pctx.Scenario == ScenarioIds.Storyteller)
-                        return null;
-                    if (pctx.Scenario == ScenarioIds.AgentDecision)
-                    {
-                        string? pawnPrompt = null;
-                        if (pctx.PawnId > 0)
-                        {
-                            pawnPrompt = await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
-                            {
-                                var pawn = ResolvePawn(pctx.PawnId);
-                                if (pawn == null) return null;
-                                var profile = npcManagers?.Current?.GetNpc($"NPC-{pawn.thingIDNumber}");
-                                return NullIfEmpty(profile?.SystemPrompt);
-                            }, null, ct: ct).ConfigureAwait(false);
-                        }
-
-                        const string agentRole =
-                            "You are the autonomous mind of this RimWorld colonist. " +
-                            "Evaluate your immediate survival needs, colony priorities, and current environment, " +
-                            "then choose the best concrete tool call to execute (or wait if no action is needed).";
-                        return string.IsNullOrWhiteSpace(pawnPrompt) ? agentRole : $"{agentRole}\n{pawnPrompt}";
-                    }
                     if (pctx.PawnId <= 0) return null;
                     return await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
                     {
@@ -114,14 +81,42 @@ namespace RimMind.Presentation.Context
                 stalenessTicks: 0,
                 cacheScope: CacheScope.Static));
 
+            // Core-owned autonomous agent scenario override (demonstrates scenario-scoped priority override)
             registry.Register(new ContextProviderDef(
-                key: "npc_identity",
+                key: "system_instruction",
                 layer: ContextLayer.L0_Static,
                 priority: 1.0f,
                 provider: async (pctx, ct) =>
                 {
-                    if (IsAdvisorOwnedScenario(pctx.Scenario) || IsDialogueOwnedScenario(pctx.Scenario))
-                        return null;
+                    string? pawnPrompt = null;
+                    if (pctx.PawnId > 0)
+                    {
+                        pawnPrompt = await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
+                        {
+                            var pawn = ResolvePawn(pctx.PawnId);
+                            if (pawn == null) return null;
+                            var profile = npcManagers?.Current?.GetNpc($"NPC-{pawn.thingIDNumber}");
+                            return NullIfEmpty(profile?.SystemPrompt);
+                        }, null, ct: ct).ConfigureAwait(false);
+                    }
+
+                    const string agentRole =
+                        "You are the autonomous mind of this RimWorld colonist. " +
+                        "Evaluate your immediate survival needs, colony priorities, and current environment, " +
+                        "then choose the best concrete tool call to execute (or wait if no action is needed).";
+                    return string.IsNullOrWhiteSpace(pawnPrompt) ? agentRole : $"{agentRole}\n{pawnPrompt}";
+                },
+                ownerMod: RimMindOwnerConsts.CoreModId,
+                stalenessTicks: 0,
+                cacheScope: CacheScope.Static,
+                targetScenario: ScenarioIds.AgentDecision));
+
+            registry.Register(new ContextProviderDef(
+                key: "npc_identity",
+                layer: ContextLayer.L0_Static,
+                priority: 0.5f,
+                provider: async (pctx, ct) =>
+                {
                     if (pctx.PawnId <= 0) return null;
                     return await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
                     {
@@ -145,11 +140,9 @@ namespace RimMind.Presentation.Context
             registry.Register(new ContextProviderDef(
                 key: "npc_commands",
                 layer: ContextLayer.L0_Static,
-                priority: 1.0f,
+                priority: 0.5f,
                 provider: async (pctx, ct) =>
                 {
-                    if (IsAdvisorOwnedScenario(pctx.Scenario) || IsDialogueOwnedScenario(pctx.Scenario))
-                        return null;
                     if (pctx.PawnId <= 0) return null;
                     return await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
                     {
@@ -171,11 +164,9 @@ namespace RimMind.Presentation.Context
             registry.Register(new ContextProviderDef(
                 key: "world_rules",
                 layer: ContextLayer.L0_Static,
-                priority: 1.0f,
+                priority: 0.5f,
                 provider: async (pctx, ct) =>
                 {
-                    if (pctx.Scenario == ScenarioIds.Storyteller)
-                        return null;
                     return await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
                     {
                         var sb2 = new StringBuilder();
@@ -195,17 +186,11 @@ namespace RimMind.Presentation.Context
             registry.Register(new ContextProviderDef(
                 key: "npc_task_instruction",
                 layer: ContextLayer.L0_Static,
-                priority: 1.0f,
+                priority: 0.5f,
                 provider: async (pctx, ct) =>
                 {
-                    if (pctx.Scenario == ScenarioIds.Storyteller)
-                        return null;
                     return await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
-                    {
-                        if (IsAdvisorOwnedScenario(pctx.Scenario) || IsDialogueOwnedScenario(pctx.Scenario))
-                            return NullIfEmpty(Translate("RimMind.Prompt.TaskInstruction.WorldOnly"));
-                        return NullIfEmpty(Translate("RimMind.Prompt.TaskInstruction.Base"));
-                    }, null, ct: ct).ConfigureAwait(false);
+                        NullIfEmpty(Translate("RimMind.Prompt.TaskInstruction.Base")), null, ct: ct).ConfigureAwait(false);
                 },
                 ownerMod: RimMindOwnerConsts.CoreModId,
                 stalenessTicks: 0,

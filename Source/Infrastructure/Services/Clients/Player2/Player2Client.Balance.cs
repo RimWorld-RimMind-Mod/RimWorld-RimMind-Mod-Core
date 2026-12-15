@@ -15,7 +15,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
 {
     public partial class Player2Client
     {
-        private const int BalanceQueryTimeoutSec = RimMindDefaults.Player2BalanceQueryTimeout;
+        private const int BalanceQueryTimeoutSec = Player2Defaults.BalanceQueryTimeoutSec;
 
         private static volatile float _cachedJoulesBalance = -1f;
         private static readonly object _balanceLock = new object();

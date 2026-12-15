@@ -27,14 +27,17 @@ namespace RimMind.Domain.ValueObjects
         /// </summary>
         public object? Def { get; set; }
 
+        /// <summary>
+        /// Optional scenario-aware provider resolver (maps scenarioId -> winning ContextProviderDef)
+        /// supporting layered priority overrides without mutating global fallback providers.
+        /// </summary>
+        public Func<string, object?>? ScenarioDefResolver { get; set; }
+
         /// <summary>L2 recency: game tick when the provider value was last updated.</summary>
         public int LastUpdatedTick { get; set; }
 
         /// <summary>L2 cooldown: game tick when this key was last included in a snapshot.</summary>
         public int LastIncludedTick { get; set; }
-
-        /// <summary>L2 query similarity: embedding of the last computed value for semantic dedup.</summary>
-        public float[]? LastValueEmbedding { get; set; }
 
         public KeyMeta(string key, ContextLayer layer, float priority,
             Func<object, List<ContextEntry>> provider, string ownerMod,

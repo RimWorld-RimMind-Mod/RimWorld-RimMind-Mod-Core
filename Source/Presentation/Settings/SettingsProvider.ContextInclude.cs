@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Domain.Enums;
 
@@ -5,6 +6,9 @@ namespace RimMind.Presentation.Settings
 {
     internal sealed partial class SettingsProvider
     {
+        IReadOnlyCollection<string> IContextIncludeSettings.DisabledKeys => Context.DisabledKeys;
+        bool IContextIncludeSettings.IsKeyEnabled(string key) => Context.IsKeyEnabled(key);
+        void IContextIncludeSettings.SetKeyEnabled(string key, bool enabled) => Context.SetKeyEnabled(key, enabled);
         bool IPawnIncludeSettings.IncludeRace { get => Context.IncludeRace; set => Context.IncludeRace = value; }
         bool IPawnIncludeSettings.IncludeAge { get => Context.IncludeAge; set => Context.IncludeAge = value; }
         bool IPawnIncludeSettings.IncludeGender { get => Context.IncludeGender; set => Context.IncludeGender = value; }

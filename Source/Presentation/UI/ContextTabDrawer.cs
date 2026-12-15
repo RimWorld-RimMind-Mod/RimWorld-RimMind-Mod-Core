@@ -1,6 +1,7 @@
 using System;
 using RimMind.Application.Common.Interfaces;
 using RimMind.Application.Common.Interfaces.Internal;
+using RimMind.Application.Common.Models;
 using RimMind.Domain.Enums;
 using RimMind.Presentation.UI.Framework;
 using RimMind.Presentation.UI.Layout;
@@ -146,7 +147,7 @@ namespace RimMind.Presentation.UI
             SettingsUIDrawer.DrawSectionHeader(listing, UiText.Get("RimMind.Context.Budget"));
             string budgetDesc = UiText.Get("RimMind.Context.ContextBudget.Desc");
             listing.LabelWithTooltip($"{UiText.Get("RimMind.Context.ContextBudget")}: {ctx.ContextBudget:F2} ({(int)(ctx.ContextBudget * 100)}%)", budgetDesc);
-            ctx.ContextBudget = listing.SliderWithTooltip(ctx.ContextBudget, 0.1f, 2.0f, budgetDesc);
+            ctx.ContextBudget = listing.SliderWithTooltip(ctx.ContextBudget, 0.1f, RimMindDefaults.MaxContextBudgetRatio, budgetDesc);
 
             listing.Gap(8f);
 

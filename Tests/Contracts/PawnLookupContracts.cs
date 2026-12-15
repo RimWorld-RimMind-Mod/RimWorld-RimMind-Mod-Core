@@ -421,7 +421,7 @@ namespace RimMind.Tests.Contracts
                     Assert.Contains("RiskLevel = MapRisk(mechanismRisk)", handlerCode, StringComparison.Ordinal);
                     Assert.Contains("RequiresApproval = mechanismRisk >= MechanismRisk.Dangerous", handlerCode, StringComparison.Ordinal);
                 })),
-                ("Player2Client uses SharedHttpClient off main thread and RimMindRuntimeGameComponent stops health check", (Action)(() =>
+                ("Player2Client uses SharedHttpClient off main thread and Player2 adapter stops health check via IGameScopedService", (Action)(() =>
                 {
                     string root = FindRepoRoot();
                     string p2Dir = Path.Combine(root, "RimMind-Core", "Source", "Infrastructure", "Services", "Clients", "Player2");
@@ -432,8 +432,8 @@ namespace RimMind.Tests.Contracts
                         Assert.Contains("SharedHttpClient", code, StringComparison.Ordinal);
                     }
 
-                    string runtimeCode = File.ReadAllText(Path.Combine(root, "RimMind-Core", "Source", "Presentation", "Runtime", "RimMindRuntimeGameComponent.cs"));
-                    Assert.Contains("Player2Client.StopHealthCheck()", runtimeCode, StringComparison.Ordinal);
+                    string lifecycleCode = File.ReadAllText(Path.Combine(p2Dir, "Player2LifecycleService.cs"));
+                    Assert.Contains("Player2Client.StopHealthCheck()", lifecycleCode, StringComparison.Ordinal);
                 })),
                 ("GetSpawnedColonistsSafe filters dead and prisoner pawns on main thread, and Window_AgentProgressFloat avoids raw AllPawns scans", (Action)(() =>
                 {

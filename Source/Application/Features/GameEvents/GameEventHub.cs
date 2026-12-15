@@ -8,7 +8,9 @@ namespace RimMind.Application.Features.GameEvents
         int PawnId,
         string SkillDefName,
         int OldLevel,
-        int NewLevel);
+        int NewLevel,
+        string? SkillLabel = null,
+        object? PawnRef = null);
 
     public sealed record HediffAddedGameEvent(
         int PawnId,
@@ -19,18 +21,40 @@ namespace RimMind.Application.Features.GameEvents
         bool Tendable,
         bool MakesSickThought,
         bool IsLifeThreatening,
-        string? PartLabel);
+        string? PartLabel,
+        string? HediffLabelCap = null,
+        object? PawnRef = null,
+        object? HediffRef = null);
 
     public sealed record PawnKilledGameEvent(
         int DeadPawnId,
         string DeadPawnName,
         bool WasColonist,
-        IReadOnlyList<int> RelatedColonistIds);
+        IReadOnlyList<int> RelatedColonistIds,
+        string? KillerPawnId = null,
+        string? KillerLabel = null,
+        object? DeadPawnRef = null,
+        object? InstigatorRef = null);
 
     public sealed record IncidentExecutedGameEvent(
         string IncidentDefName,
         string? CategoryDefName,
-        int TargetMapId);
+        int TargetMapId,
+        string? IncidentLabel = null,
+        string? FactionName = null,
+        bool IsQuestIncident = false,
+        object? IncidentDefRef = null,
+        object? IncidentParmsRef = null,
+        object? TargetRef = null);
+
+    public sealed record FloatMenuOptionsGameEvent(
+        int SelectedPawnId,
+        float ClickX,
+        float ClickY,
+        float ClickZ,
+        object? SelectedPawnRef = null,
+        object? OptionsRef = null,
+        object? ContextRef = null);
 
     /// <summary>
     /// Shared pure significance rules for RimWorld game events consumed by multiple RimMind modules.

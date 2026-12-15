@@ -9,7 +9,6 @@ using RimMind.Application.Common.Interfaces.Agent;
 using RimMind.Application.Common.Interfaces.Agent.Modes;
 using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Application.Common.Interfaces.Agent.Psychology;
-using RimMind.Application.Common.Interfaces.Agent.Social;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Application.Common.Interfaces.Tools;
 using RimMind.Application.Common.Models;
@@ -69,9 +68,6 @@ namespace RimMind.Presentation.Agent
             InnerVoiceHandler? innerVoiceHandler,
             IPsychologyWatcher? psychologyWatcher,
             ITickProvider tickProvider,
-            IDreamGenerator? dreamGenerator,
-            IDreamThoughtInjector? dreamThoughtInjector,
-            ITraitEvolver traitEvolver,
             ILogSink? log,
             ICompletionFence completionFence)
         {
@@ -85,9 +81,6 @@ namespace RimMind.Presentation.Agent
             _completionFence = completionFence ?? throw new ArgumentNullException(nameof(completionFence));
             _proactiveExecutor = new ProactiveBehaviorExecutor(
                 agentBus,
-                dreamGenerator,
-                dreamThoughtInjector,
-                traitEvolver,
                 log,
                 _completionFence);
             _contextEnricher = new ThinkContextEnricher(

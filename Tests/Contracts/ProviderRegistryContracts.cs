@@ -136,25 +136,43 @@ namespace RimMind.Tests.Contracts
             public RimMind.Application.Common.Interfaces.Client.IAIClient Create(RimMind.Application.Common.Interfaces.Internal.ISettingsProvider settings) => null!;
         }
 
-        [Fact]
-        public void HttpTransport_attaches_opencode_session_header_when_opencode_url_or_key_used()
+        private sealed class CustomGatewayHeaderDecorator : RimMind.Application.Common.Interfaces.Client.IHttpRequestDecorator
         {
-            RimMind.Infrastructure.Services.Clients.HttpTransport.RegisterDecorator(
-                RimMind.Infrastructure.Services.Clients.OpenAI.OpenCodeHeaderDecorator.Instance);
+            public string Id => "test.custom_gateway_header";
+            public void Decorate(System.Net.Http.HttpRequestMessage request, RimMind.Application.Common.Interfaces.Client.HttpRequestDecorationContext context)
+            {
+                if (!string.IsNullOrEmpty(context.Url) && context.Url!.Contains("gateway.example", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    string session = !string.IsNullOrEmpty(context.CustomSessionId) ? context.CustomSessionId! : "rimmind-" + (context.NpcId ?? "default");
+                    request.Headers.TryAddWithoutValidation("x-custom-session", session);
+                }
+            }
+        }
 
-            using var req1 = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "https://opencode.ai/zen/go/v1/chat/completions");
-            RimMind.Infrastructure.Services.Clients.HttpTransport.ApplyDecorators(req1, "https://opencode.ai/zen/go/v1/chat/completions", null);
-            Assert.True(req1.Headers.Contains("x-opencode-session"));
-            Assert.StartsWith("rimmind-", System.Linq.Enumerable.First(req1.Headers.GetValues("x-opencode-session")));
+        [Fact]
+        public void HttpTransport_applies_registered_IHttpRequestDecorator_extensions_and_unregisters_cleanly()
+        {
+            var decorator = new CustomGatewayHeaderDecorator();
+            RimMind.Infrastructure.Services.Clients.HttpTransport.RegisterDecorator(decorator);
+            try
+            {
+                using var req1 = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "https://gateway.example/v1/chat/completions");
+                RimMind.Infrastructure.Services.Clients.HttpTransport.ApplyDecorators(req1, "https://gateway.example/v1/chat/completions", null, npcId: "pawn-7");
+                Assert.True(req1.Headers.Contains("x-custom-session"));
+                Assert.Equal("rimmind-pawn-7", System.Linq.Enumerable.First(req1.Headers.GetValues("x-custom-session")));
 
-            using var req2 = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "https://api.custom.com/v1");
-            RimMind.Infrastructure.Services.Clients.HttpTransport.ApplyDecorators(req2, "https://api.custom.com/v1", "Bearer oc_sk_test_key_123", "custom-sess");
-            Assert.True(req2.Headers.Contains("x-opencode-session"));
-            Assert.Equal("custom-sess", System.Linq.Enumerable.First(req2.Headers.GetValues("x-opencode-session")));
+                using var req2 = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "https://gateway.example/v1");
+                RimMind.Infrastructure.Services.Clients.HttpTransport.ApplyDecorators(req2, "https://gateway.example/v1", "Bearer sk-test", "custom-sess");
+                Assert.Equal("custom-sess", System.Linq.Enumerable.First(req2.Headers.GetValues("x-custom-session")));
 
-            using var req3 = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "https://api.openai.com/v1");
-            RimMind.Infrastructure.Services.Clients.HttpTransport.ApplyDecorators(req3, "https://api.openai.com/v1", "Bearer sk-standard-key");
-            Assert.False(req3.Headers.Contains("x-opencode-session"));
+                using var req3 = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "https://api.openai.com/v1");
+                RimMind.Infrastructure.Services.Clients.HttpTransport.ApplyDecorators(req3, "https://api.openai.com/v1", "Bearer sk-standard-key");
+                Assert.False(req3.Headers.Contains("x-custom-session"));
+            }
+            finally
+            {
+                RimMind.Application.Common.Interfaces.Client.HttpRequestDecoratorRegistry.Unregister(decorator.Id);
+            }
         }
 
         [Fact]

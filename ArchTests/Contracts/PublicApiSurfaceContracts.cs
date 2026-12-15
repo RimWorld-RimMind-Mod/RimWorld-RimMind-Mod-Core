@@ -336,21 +336,12 @@ namespace RimMind.Core.ArchTests.Contracts
             string sourceRoot = ArchTestExtensions.RequireSourceDirectory();
 
             ContractCaseRunner.Run(
-                ("RimMindOwnerConsts defines all 10 canonical module owner IDs and AgentModId as distinct non-empty constants", () =>
+                ("RimMindOwnerConsts defines CoreModId and AgentModId as distinct non-empty constants", () =>
                 {
                     string[] ids =
                     {
                         RimMindOwnerConsts.CoreModId,
-                        RimMindOwnerConsts.AgentModId,
-                        RimMindOwnerConsts.ActionsModId,
-                        RimMindOwnerConsts.AdvisorModId,
-                        RimMindOwnerConsts.DialogueModId,
-                        RimMindOwnerConsts.MemoryModId,
-                        RimMindOwnerConsts.PersonalityModId,
-                        RimMindOwnerConsts.StorytellerModId,
-                        RimMindOwnerConsts.BridgeRimTalkModId,
-                        RimMindOwnerConsts.BridgeRimChatModId,
-                        RimMindOwnerConsts.ExtensionModelServiceModId
+                        RimMindOwnerConsts.AgentModId
                     };
 
                     Assert.All(ids, id => Assert.False(string.IsNullOrWhiteSpace(id)));

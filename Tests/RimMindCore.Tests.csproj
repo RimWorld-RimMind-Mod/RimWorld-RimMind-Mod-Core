@@ -33,7 +33,6 @@
     <Compile Include="../Source/Infrastructure/Verse/AgentIntentSession.cs" />
     <Compile Include="../Source/Infrastructure/Verse/AIRequestTraceLog.cs" />
     <Compile Include="../Source/Infrastructure/Verse/HistoryManagerGameComponent.cs" />
-    <Compile Include="../Source/Infrastructure/Cache/EmbedCache.cs" />
     <Compile Include="../Source/Presentation/Agent/PerceptionBuffer.cs" />
     <Compile Include="../Source/Presentation/Agent/PawnPerceiver.cs" />
     <Compile Include="../Source/Presentation/Agent/ThreatScanner.cs" />
@@ -72,6 +71,10 @@
     <Compile Include="../Source/Infrastructure/UI/Framework/RimMindTableDrawer.cs" />
     <Compile Include="../Source/Infrastructure/UI/NpcSyncStateStore.cs" />
     <Compile Include="../Source/Presentation/UI/Framework/*.cs" />
+    <Compile Include="../Source/Presentation/Settings/ISettingsTab.cs" />
+    <Compile Include="../Source/Presentation/Settings/SubmodSettingsTabMatcher.cs" />
+    <Compile Include="../Source/Presentation/Settings/IProviderSettingsDrawer.cs" />
+    <Compile Include="../Source/Presentation/Settings/ContextSettings.cs" />
     <Compile Include="../Source/Presentation/UI/SettingsUIDrawer.cs" />
     <Compile Include="../Source/Presentation/UI/IBioTabBadgeProvider.cs" />
     <Compile Include="../Source/Presentation/Common/RimMindText.cs" />
@@ -95,8 +98,7 @@
     <Compile Include="../Source/Infrastructure/Services/Clients/OpenAI/OpenAIRequestSerializer.cs" />
     <Compile Include="../Source/Infrastructure/Services/Clients/OpenAI/OpenAIClient.cs" />
     <Compile Include="../Source/Infrastructure/Services/Clients/OpenAI/OpenAIClient.RequestBuilding.cs" />
-    <Compile Include="../Source/Infrastructure/Services/Clients/Player2/*.cs" />
-    <Compile Include="../Source/Infrastructure/Services/Clients/OpenAI/OpenCodeHeaderDecorator.cs" />
+    <Compile Include="../Source/Infrastructure/Services/Clients/Player2/*.cs" Exclude="../Source/Infrastructure/Services/Clients/Player2/Player2SettingsDrawer.cs;../Source/Infrastructure/Services/Clients/Player2/Player2ProviderAdapter.cs" />
     <Compile Include="../Source/Infrastructure/Services/Clients/HttpTransport.cs" />
     <Compile Include="../Source/Infrastructure/Services/Clients/Shared/*.cs" />
     <Compile Include="../Source/Presentation/Settings/ApiKeyObfuscator.cs" />

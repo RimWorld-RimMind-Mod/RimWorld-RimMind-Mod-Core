@@ -114,29 +114,22 @@ namespace RimMind.Presentation.Settings
             get => _settings.apiEndpoint ?? string.Empty;
             set => _settings.apiEndpoint = value;
         }
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _providerOptions =
-            new System.Collections.Concurrent.ConcurrentDictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
-
         public string GetProviderOption(string key)
         {
             if (string.IsNullOrWhiteSpace(key))
                 return string.Empty;
-            if (string.Equals(key, "player2.remote_url", System.StringComparison.OrdinalIgnoreCase))
-                return _settings.player2RemoteUrl ?? string.Empty;
-            return _providerOptions.TryGetValue(key, out var value) ? value : string.Empty;
+            var options = _settings.providerOptions;
+            if (options != null && options.TryGetValue(key, out var value))
+                return value ?? string.Empty;
+            return string.Empty;
         }
 
         public void SetProviderOption(string key, string value)
         {
             if (string.IsNullOrWhiteSpace(key))
                 return;
-            string normalized = value ?? string.Empty;
-            if (string.Equals(key, "player2.remote_url", System.StringComparison.OrdinalIgnoreCase))
-            {
-                _settings.player2RemoteUrl = normalized;
-                return;
-            }
-            _providerOptions[key] = normalized;
+            _settings.providerOptions ??= new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+            _settings.providerOptions[key] = value ?? string.Empty;
         }
 
         // IDebugSettings

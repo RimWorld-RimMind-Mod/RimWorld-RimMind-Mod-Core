@@ -5,7 +5,6 @@ using RimMind.Application.Common.Interfaces.Agent;
 using RimMind.Application.Common.Interfaces.Agent.Modes;
 using RimMind.Application.Common.Interfaces.Agent.Perception;
 using RimMind.Application.Common.Interfaces.Agent.Psychology;
-using RimMind.Application.Common.Interfaces.Agent.Social;
 using RimMind.Application.Common.Interfaces.Async;
 using RimMind.Application.Common.Interfaces.Context;
 using RimMind.Application.Common.Interfaces.Internal;
@@ -14,7 +13,6 @@ using RimMind.Application.Common.Models.Agent;
 using RimMind.Application.Features.Agent;
 using RimMind.Application.Features.Agent.InnerVoice;
 using RimMind.Application.Features.Agent.Modes;
-using RimMind.Application.Features.Agent.Social;
 using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Domain.Events;
 using RimMind.Presentation.Agent;
@@ -52,14 +50,6 @@ namespace RimMind.Presentation.Runtime.Composition
         {
             services.Bind<IAgentIdentityProvider>(new AgentIdentityProviderAdapter(identityProvider));
 
-            var informationDiffuser = new DefaultInformationDiffuser(agentBus, tickProvider);
-            services.Bind<IInformationDiffuser>(informationDiffuser);
-
-            var traitEvolver = new RimMind.Infrastructure.Social.VerseTraitEvolver();
-            services.Bind<ITraitEvolver>(traitEvolver);
-
-            IDreamThoughtInjector? dreamThoughtInjector = null;
-
             var agentLoopScheduler = new AgentLoopScheduler(logSink);
             services.Bind<IAgentLoopScheduler>(agentLoopScheduler);
 
@@ -72,7 +62,6 @@ namespace RimMind.Presentation.Runtime.Composition
             var pawnAgentFactory = new PawnAgentFactory(
                 tickSettings, agentBus, actionExecutor,
                 innerVoiceHandler, psychologyWatcher, tickProvider,
-                dreamThoughtInjector, traitEvolver,
                 logSink, perceptionRegistry,
                 completionFence);
             services.Bind<IPawnAgentFactoryVerse>(pawnAgentFactory);

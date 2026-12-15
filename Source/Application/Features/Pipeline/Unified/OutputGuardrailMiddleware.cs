@@ -23,7 +23,7 @@ namespace RimMind.Application.Features.Pipeline.Unified
         public string OwnerModId => RimMindOwnerConsts.CoreModId;
 
         private const int MaxRepetitiveCount = 3;
-        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(50);
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 
         private static readonly Regex ThinkingTagBlockRegex = new Regex(
             @"<thinking>[\s\S]*?</thinking>",
@@ -164,15 +164,57 @@ namespace RimMind.Application.Features.Pipeline.Unified
 
         private static bool IsRepetitiveAction(LlmRequestContext context, LlmResponse response)
         {
-            bool hasToolCalls = !string.IsNullOrWhiteSpace(response.ToolCallsJson)
-                || (context.ToolCallResults != null && context.ToolCallResults.Count > 0);
-            if (!hasToolCalls) return false;
+            var currentActions = ExtractCurrentActionNames(context, response);
+            if (currentActions.Count == 0) return false;
             if (!context.Items.TryGetValue(PipelineContextKeys.RecentActionIntents, out var obj)) return false;
-            if (obj is not List<string> recentIntents) return false;
+            if (obj is not IReadOnlyList<string> recentIntents) return false;
             if (recentIntents.Count < MaxRepetitiveCount) return false;
 
-            var lastN = recentIntents.Skip(Math.Max(0, recentIntents.Count - MaxRepetitiveCount)).ToList();
-            return lastN.Distinct().Count() == 1;
+            int start = recentIntents.Count - MaxRepetitiveCount;
+            string repeatedIntent = recentIntents[start];
+            if (string.IsNullOrWhiteSpace(repeatedIntent)) return false;
+
+            for (int i = start + 1; i < recentIntents.Count; i++)
+            {
+                if (!string.Equals(recentIntents[i], repeatedIntent, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            return currentActions.All(action =>
+                string.Equals(action, repeatedIntent, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static List<string> ExtractCurrentActionNames(LlmRequestContext context, LlmResponse response)
+        {
+            var names = new List<string>();
+            if (!string.IsNullOrWhiteSpace(response.ToolCallsJson))
+            {
+                try
+                {
+                    var arr = JArray.Parse(response.ToolCallsJson!);
+                    foreach (var item in arr)
+                    {
+                        string? name = item["function"]?["name"]?.ToString()
+                                    ?? item["name"]?.ToString();
+                        if (!string.IsNullOrWhiteSpace(name))
+                            names.Add(name!.Trim());
+                    }
+                }
+                catch (JsonException)
+                {
+                }
+            }
+
+            if (names.Count == 0 && context.ToolCallResults != null)
+            {
+                foreach (var result in context.ToolCallResults)
+                {
+                    if (!string.IsNullOrWhiteSpace(result.ToolName))
+                        names.Add(result.ToolName!.Trim());
+                }
+            }
+
+            return names;
         }
     }
 }

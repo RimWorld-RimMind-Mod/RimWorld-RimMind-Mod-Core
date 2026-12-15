@@ -35,15 +35,12 @@ namespace RimMind.Tests.Contracts
                     var source = AssertFence("Application/Features/Agent/ProactiveBehaviorOrchestrator.cs");
                     Assert.Contains("ReflectAsync(agent, _completionFence.CancellationToken)", source, StringComparison.Ordinal);
                     Assert.Contains("PlanAsync(agent, _completionFence.CancellationToken)", source, StringComparison.Ordinal);
-                    Assert.Contains("GenerateDreamAsync(agent, _completionFence.CancellationToken)", source, StringComparison.Ordinal);
-                    Assert.Contains("EvaluateEvolutionAsync(agent, _completionFence.CancellationToken)", source, StringComparison.Ordinal);
+                    Assert.Contains("behavior.ExecuteAsync(agent, _completionFence.CancellationToken)", source, StringComparison.Ordinal);
                 }),
-                ("proactive game side effects recheck the fence immediately", () =>
+                ("proactive completions recheck the fence before handling results", () =>
                 {
                     var source = AssertFence("Application/Features/Agent/ProactiveBehaviorOrchestrator.cs");
-                    AssertImmediatelyFenced(source, "_dreamThoughtInjector?.InjectDreamThought");
-                    AssertImmediatelyFenced(source, "_traitEvolver?.ApplyTraitEvolution");
-                    AssertImmediatelyFenced(source, "_agentBus.Publish");
+                    Assert.Contains("if (!_completionFence.TryAcceptCompletion()) return;", source, StringComparison.Ordinal);
                 }),
                 ("pawn agent production wiring supplies the runtime fence", () =>
                 {

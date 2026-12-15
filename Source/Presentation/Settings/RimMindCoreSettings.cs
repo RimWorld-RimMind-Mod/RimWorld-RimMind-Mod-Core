@@ -23,7 +23,7 @@ namespace RimMind.Presentation.Settings
         public string apiKey = string.Empty;
         public string apiEndpoint = DefaultApiEndpoint;
         public string modelName = DefaultModelName;
-        public string player2RemoteUrl = "https://api.player2.game";
+        public Dictionary<string, string> providerOptions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public List<BackupEndpointEntry> backupEndpoints = new List<BackupEndpointEntry>();
 
         public bool forceJsonMode = true;
@@ -57,7 +57,6 @@ namespace RimMind.Presentation.Settings
         public int requestTimeoutMs = RimMindDefaults.DefaultRequestTimeoutMs;
 
         public string telemetryDataPath = string.Empty;
-        public string embeddingSnapshotPath = string.Empty;
         public string analysisReportPath = string.Empty;
         public FlywheelAutoApplyMode autoApplyMode = FlywheelAutoApplyMode.Off;
         public float autoApplyConfidenceThreshold = RimMindDefaults.AutoApplyConfidenceThreshold;
@@ -134,7 +133,8 @@ namespace RimMind.Presentation.Settings
             apiKey = ApiKeyObfuscator.Deobfuscate(storedKey);
             Scribe_Values.Look(ref apiEndpoint, "apiEndpoint", DefaultApiEndpoint);
             Scribe_Values.Look(ref modelName, "modelName", DefaultModelName);
-            Scribe_Values.Look(ref player2RemoteUrl, "player2RemoteUrl", "https://api.player2.game");
+            Scribe_Collections.Look(ref providerOptions, "providerOptions", LookMode.Value, LookMode.Value);
+            providerOptions ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             Scribe_Collections.Look(ref backupEndpoints, "backupEndpoints", LookMode.Deep);
             backupEndpoints ??= new List<BackupEndpointEntry>();
             Scribe_Values.Look(ref forceJsonMode, "forceJsonMode", true);
@@ -159,7 +159,6 @@ namespace RimMind.Presentation.Settings
             Scribe_Values.Look(ref maxRetryCount, "maxRetryCount", 2);
             Scribe_Values.Look(ref requestTimeoutMs, "requestTimeoutMs", RimMindDefaults.DefaultRequestTimeoutMs);
             Scribe_Values.Look(ref telemetryDataPath, "telemetryDataPath", string.Empty);
-            Scribe_Values.Look(ref embeddingSnapshotPath, "embeddingSnapshotPath", string.Empty);
             Scribe_Values.Look(ref analysisReportPath, "analysisReportPath", string.Empty);
             Scribe_Values.Look(ref autoApplyMode, "autoApplyMode", FlywheelAutoApplyMode.Off);
             Scribe_Values.Look(ref autoApplyConfidenceThreshold, "autoApplyConfidenceThreshold", RimMindDefaults.AutoApplyConfidenceThreshold);

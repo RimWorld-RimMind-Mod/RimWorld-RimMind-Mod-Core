@@ -20,6 +20,13 @@ namespace RimMind.Application.Common.Interfaces.Context
         public CacheScope CacheScope { get; }
 
         /// <summary>
+        /// Optional target scenario ID for scenario-scoped priority overrides.
+        /// When null, this provider acts as the default fallback across all scenarios;
+        /// when set, it overrides lower-priority or global providers for the matching scenario.
+        /// </summary>
+        public string? TargetScenario { get; }
+
+        /// <summary>
         /// Async provider function. Receives ProviderContext + CancellationToken.
         /// Returns null if the provider has no content for this context.
         /// </summary>
@@ -56,7 +63,8 @@ namespace RimMind.Application.Common.Interfaces.Context
             IReadOnlyList<string>? invalidationTriggers = null,
             bool allowUserPin = true,
             bool isSensitive = false,
-            CacheScope cacheScope = CacheScope.Scenario)
+            CacheScope cacheScope = CacheScope.Scenario,
+            string? targetScenario = null)
         {
             Key = key ?? throw new ArgumentNullException(nameof(key));
             Layer = layer;
@@ -68,6 +76,7 @@ namespace RimMind.Application.Common.Interfaces.Context
             AllowUserPin = allowUserPin;
             IsSensitive = isSensitive;
             CacheScope = cacheScope;
+            TargetScenario = string.IsNullOrWhiteSpace(targetScenario) ? null : targetScenario!.Trim();
         }
     }
 

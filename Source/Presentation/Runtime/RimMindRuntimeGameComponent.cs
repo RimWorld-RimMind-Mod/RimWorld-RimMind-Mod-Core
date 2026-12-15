@@ -284,22 +284,4 @@ namespace RimMind.Presentation.Runtime
             }
         }
     }
-
-    internal sealed class Player2GameLifecycleService : IGameScopedService
-    {
-        public static readonly Player2GameLifecycleService Instance = new Player2GameLifecycleService();
-
-        public string Id => "core.player2.game_lifecycle";
-
-        public string OwnerModId => RimMindOwnerConsts.CoreModId;
-
-        public void OnGameStarted()
-        {
-        }
-
-        public void OnGameStopped()
-        {
-            RimMind.Infrastructure.Services.Clients.Player2.Player2Client.StopHealthCheck();
-        }
-    }
 }

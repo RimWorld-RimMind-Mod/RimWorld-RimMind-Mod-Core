@@ -9,8 +9,8 @@
   <a href="https://rimworldgame.com/"><img src="https://img.shields.io/badge/RimWorld-1.6%20%7C%201.7-brightgreen.svg" alt="RimWorld 1.6 | 1.7"></a>
   <a href="https://github.com/pardeike/Harmony"><img src="https://img.shields.io/badge/Harmony-2.x%20%7C%203.x-blue.svg" alt="Harmony 2.x | 3.x"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-4.8%20%7C%2010.0%20%7C%20C%23%2010-purple.svg" alt="C# 10 / .NET 4.8 | 10.0"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Architecture%20Tests-100%25%20Passing-success.svg" alt="Architecture Tests"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Unit%20Tests-110%2B%20Passing-success.svg" alt="Unit Tests"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Architecture%20Tests-Passing-success.svg" alt="Architecture Tests"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Unit%20%26%20Integration%20Tests-Passing-success.svg" alt="Unit & Integration Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
@@ -25,9 +25,9 @@
 **RimMind-Core** provides the foundational AI infrastructure, Clean Architecture runtime (`Domain` / `Application` / `Infrastructure` / `Presentation`), and public API boundary (`RimMindAPI`) for the RimMind mod suite. Every gameplay submodule (`Actions`, `Advisor`, `Dialogue`, `Memory`, `Personality`, `Storyteller`, `Bridges`, `Extension-ModelService`) depends solely on the public contracts exposed by `RimMind-Core`.
 
 ### Core Capabilities
-- **4-Zone KV-Cache Orchestrator**: Separates invariant world rules (Zone 1) and permanent pawn profiles (Zone 2) from dynamic history (Zone 3) and volatile environment states (Zone 4), delivering an 80%+ prefix cache hit rate.
-- **Three-Tier Agent Autonomy Governance (`RimMindAPI.Autonomy`)**: Fine-grained action gating across 5 domains (`Survival`, `Work`, `Social`, `Colony`, `Governance`) and 3 autonomy levels (`Auto`, `AutoWithNotify`, `RecommendOnly`) coupled with `ToolManifest.RiskLevel` verification.
-- **Vendor-Agnostic Engine Invariants (`ReasoningEffort`, `ContentFiltered`, `ISpeechSynthesizer`, `ISpeechRecognizer`)**: Expresses thinking latency budgets, content-moderation classification (no retry/circuit tripping), billing/auth failover (`ClientQuotaOrAuthFailure`), and orthogonal voice synthesis/recognition extension ports cleanly in Core's Domain & Application layers without vendor lock-in.
+- **4-Zone KV-Cache Orchestrator**: Separates static world/tool instructions (Zone 1) and stable pawn/colony profiles (Zone 2) from rolling history (Zone 3) and volatile state/context tail (Zone 4), paired with type-safe ratio-vs-token `ContextBudgetLimit` scheduling and recency half-life decay.
+- **Tri-State Agent Autonomy Governance (`RimMindAPI.Autonomy`)**: Fine-grained action gating across 6 built-in domains (`EmergencySurvival`, `ResourceMarking`, `WorktableBills`, `BlueprintPlacement`, `HighRiskOperations`, `WorkPriorityModification`, plus custom string domains) and 3 autonomy levels (`Disabled`, `RequireApproval`, `FullAutonomous`) coupled with `ToolManifest.RiskLevel` verification.
+- **Consolidated Game Event Bus & Provider Extensions (`RimMindAPI.GameEvents`, `IProviderSettingsDrawer`)**: Publishes canonical RimWorld Harmony hooks (`SkillRecord.Learn`, `AddHediff`, `IncidentWorker.TryExecute`, `Pawn.Kill`, `FloatMenuMakerMap.GetOptions`, and `RegisterHumanlikeComp<T>()`) to downstream mods, while keeping vendor-specific auth/UI adapters decoupled behind `IProviderSettingsDrawer` and `IHttpRequestDecorator` without vendor lock-in (`ReasoningEffort`, `ContentFiltered`, `ClientQuotaOrAuthFailure`).
 - **Native ToolCall Registry & Progressive Schema Discovery (`query_tool_help`)**: Type-safe tool contracts with on-demand `QueryToolHelpTool` schema inspection, minimizing baseline prompt token footprint while eliminating markdown formatting errors.
 - **Primary + Backup Endpoint Failover & Priority Request Queue**: Thread-safe background HTTP/JSON dispatching with `BackupEndpointNode` automatic failover on HTTP 429/5xx, transport-aware `CircuitBreakerMiddleware`, and main-thread `RequestCompletionInbox` callback marshaling.
 - **Pawn Liveness & Lifecycle Guard (`RimMindPawnLookup`)**: Thread-safe pawn lookup and cache eviction (`IsActiveSpawnedColonist`, `IsEligibleColonist`, `IsActiveColonyAnimal`, `UncachePawn`) preventing ghost requests on dead, off-map, or imprisoned pawns.
@@ -67,8 +67,8 @@ flowchart TD
 
     subgraph Network ["Network Layer (Background Thread)"]
         ClientFactory["IAIClientFactory / Providers"]
-        OpenAI["OpenAI / DeepSeek + BackupEndpointNode Failover"]
-        Player2["Player2 Local/Cloud Client"]
+        OpenAI["OpenAI-Compatible + BackupEndpointNode Failover"]
+        Adapters["Pluggable Provider Adapters (IProviderSettingsDrawer)"]
     end
 
     Submodules -->|Depend solely on Public API| API
@@ -79,7 +79,7 @@ flowchart TD
     F8Hub --> Queue
     Queue --> ClientFactory
     ClientFactory --> OpenAI
-    ClientFactory --> Player2
+    ClientFactory --> Adapters
 ```
 
 ---
@@ -106,7 +106,7 @@ Configurable via **Options -> Mod Settings -> RimMind-Core**:
 | **AI Provider** | `openai` | Supports OpenAI-compatible endpoints, DeepSeek, Player2, and extended gateways |
 | **API Endpoint & Backup Nodes** | `https://api.openai.com/v1` | Primary OpenAI Chat Completions URL plus optional `BackupEndpointNode` failover list |
 | **Model Name** | `gpt-4o-mini` | Target LLM model identifier (`gpt-4o-mini`, `deepseek-chat`, local Ollama models, etc.) |
-| **Agent Autonomy Policies** | Domain-specific | Per-domain (`Survival`, `Work`, `Social`, `Colony`, `Governance`) level (`Auto`, `AutoWithNotify`, `RecommendOnly`) |
+| **Agent Autonomy Policies** | Domain-specific | Per-domain (`EmergencySurvival`, `ResourceMarking`, `WorktableBills`, `BlueprintPlacement`, `HighRiskOperations`, `WorkPriorityModification`) level (`Disabled`, `RequireApproval`, `FullAutonomous`) |
 | **Max Concurrent Requests** | `3` | Maximum simultaneous requests sent to the LLM (1~10) |
 | **Request Timeout** | `120s` | Maximum wait time for LLM response before timeout (10s~300s) |
 | **Request Overlay** | `Enabled` | Floating status widget in the lower right showing active requests |
@@ -118,12 +118,15 @@ Configurable via **Options -> Mod Settings -> RimMind-Core**:
 
 Run unit tests and architectural invariant tests from the repository root:
 
-```powershell
-# Run all unit tests
-dotnet test RimMind-Core/Tests/RimMindCore.Tests.csproj -c Release
+```bash
+# Run unit, architecture, and integration tests
+dotnet test Tests/RimMindCore.Tests.csproj -c Release
+dotnet test ArchTests/RimMindCore.ArchTests.csproj -c Release
+dotnet test IntegrationTests/RimMindCore.Integration.Tests.csproj -c Release
 
-# Run architecture contract guard tests
-dotnet test RimMind-Core/ArchTests/RimMindCore.ArchTests.csproj -c Release
+# Build shipping Core DLL and optional DevHarness assembly
+dotnet build Source/RimMindCore.csproj -c Release
+dotnet build DevHarness/RimMindDevHarness.csproj -c Release
 ```
 
 ---

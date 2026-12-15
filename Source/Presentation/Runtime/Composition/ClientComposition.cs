@@ -9,6 +9,7 @@ using RimMind.Application.Features.Storage;
 using RimMind.Domain.Settings;
 using RimMind.Domain.Storage;
 using RimMind.Presentation.Runtime.Services;
+using RimMind.Presentation.Settings;
 
 namespace RimMind.Presentation.Runtime.Composition
 {
@@ -39,9 +40,11 @@ namespace RimMind.Presentation.Runtime.Composition
             var gameScopedServices = extensions.GetExtensionRegistry<IGameScopedService>();
             gameScopedServices.Register(CoreGameLifecycleCleanupService.Instance);
             gameScopedServices.Register(RimMind.Infrastructure.Verse.AgentBusGameLifecycleService.Instance);
-            gameScopedServices.Register(Player2GameLifecycleService.Instance);
             gameScopedServices.Register(RimMind.Presentation.Agent.MapContextBuilderCacheLifecycleService.Instance);
             services.Bind(gameScopedServices);
+
+            var providerSettingsDrawers = extensions.GetExtensionRegistry<IProviderSettingsDrawer>();
+            services.Bind(providerSettingsDrawers);
 
             return new ClientCompositionServices
             {
@@ -53,12 +56,18 @@ namespace RimMind.Presentation.Runtime.Composition
         public static void RegisterBuiltinClientFactories(
             IExtensionRegistry<IAIClientFactory> clientFactoryRegistry,
             ILogSink logSink,
-            IOpenAISettings? openAISettings)
+            IOpenAISettings? openAISettings,
+            IExtensionRegistry<IProviderSettingsDrawer>? settingsDrawers = null,
+            IExtensionRegistry<IGameScopedService>? gameScopedServices = null,
+            ISettingsProvider? settingsProvider = null)
         {
             Infrastructure.DependencyInjection.RegisterBuiltinClientFactories(
                 clientFactoryRegistry,
                 logSink,
-                openAISettings);
+                openAISettings,
+                settingsDrawers,
+                gameScopedServices,
+                settingsProvider);
         }
 
         public static RemoteSyncCompositionServices ComposeRemoteSync(

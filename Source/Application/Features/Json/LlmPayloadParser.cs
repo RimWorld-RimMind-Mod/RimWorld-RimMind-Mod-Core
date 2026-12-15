@@ -20,7 +20,7 @@ namespace RimMind.Application.Features.Json
     /// </summary>
     public static class LlmPayloadParser
     {
-        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(50);
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 
         private static readonly Regex ThinkingBlockRegex = new Regex(
             @"<(?:think|thinking|thought|reasoning)\b[^>]*>[\s\S]*?</(?:think|thinking|thought|reasoning)>",

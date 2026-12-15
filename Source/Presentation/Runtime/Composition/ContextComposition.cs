@@ -7,7 +7,6 @@ using RimMind.Application.Common.Interfaces.Npc;
 using RimMind.Application.Common.Models.Context;
 using RimMind.Application.Features.Agent.InnerVoice;
 using RimMind.Application.Features.Context;
-using RimMind.Domain.Interfaces;
 using RimMind.Presentation.Agent;
 using RimMind.Presentation.Context;
 using RimMind.Presentation.Runtime.Services;
@@ -41,8 +40,7 @@ namespace RimMind.Presentation.Runtime.Composition
             ILogSink logSink,
             INpcManagerAccessor npcManagers,
             ITranslationService translationService,
-            IFlywheelParameterStore flywheelParameterStore,
-            IEmbedCache embedCache)
+            IFlywheelParameterStore flywheelParameterStore)
         {
             var providerRegistry = new ProviderRegistry();
             services.Bind<IProviderRegistry>(providerRegistry);
@@ -54,7 +52,7 @@ namespace RimMind.Presentation.Runtime.Composition
             innerVoiceHandler.StartListening();
             services.Bind(innerVoiceHandler);
 
-            var cacheManager = new ContextCacheManager(logSink, embedCache);
+            var cacheManager = new ContextCacheManager(logSink);
             var diffTracker = new ContextDiffTracker(logSink);
             var gameContextBuilder = new GameContextBuilder(
                 new PawnContextBuilder(resolvedSettings, logSink),
@@ -71,7 +69,7 @@ namespace RimMind.Presentation.Runtime.Composition
                 npcManagers);
             var relevanceTableImpl = new RelevanceTableImpl();
             var relevanceLearner = new RelevanceLearner(tickProvider);
-            var budgetScheduler = new BudgetScheduler(relevanceTableImpl, relevanceLearner, tickProvider, cacheManager.EmbedCache);
+            var budgetScheduler = new BudgetScheduler(relevanceTableImpl, relevanceLearner, tickProvider);
             var schemaRegistry = new SchemaRegistry(logSink);
             var buildServices = new ContextBuildServices(cacheManager, diffTracker, layerBuilder, budgetScheduler);
 

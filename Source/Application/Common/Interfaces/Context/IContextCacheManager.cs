@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using RimMind.Domain.Interfaces;
 using RimMind.Domain.Llm;
 using RimMind.Domain.ValueObjects;
 
@@ -12,7 +11,6 @@ namespace RimMind.Application.Common.Interfaces.Context
         IReadOnlyDictionary<string, int> L1Version { get; }
         IReadOnlyDictionary<string, Dictionary<string, int>> L1KeyVersions { get; }
         IReadOnlyDictionary<string, bool> PendingCacheEvents { get; }
-        IEmbedCache EmbedCache { get; }
 
         void TouchCache(string cacheKey);
         void RemoveL0CacheForNpc(string npcId);
@@ -23,7 +21,6 @@ namespace RimMind.Application.Common.Interfaces.Context
         void Reset();
         int GetL0CacheCount();
         int GetL1BlockCacheCount();
-        int GetEmbedCacheCount();
         void ClearPendingCacheEvents();
 
         bool TryGetL0CacheItem(string key, out ChatMessage msg);

@@ -37,6 +37,8 @@ namespace RimMind.Tests.Contracts
                 {
                     try
                     {
+                        const string advisorOwner = "TestAdvisorMod";
+                        const string storytellerOwner = "TestStorytellerMod";
                         DebugCenterPageRegistry.ResetToDefaults();
 
                         DebugCenterPageRegistry.Register(
@@ -45,7 +47,7 @@ namespace RimMind.Tests.Contracts
                                 "RimMind.Advisor.Hub.Tab",
                                 25,
                                 IsDefault: false,
-                                OwnerModId: RimMindOwnerConsts.AdvisorModId),
+                                OwnerModId: advisorOwner),
                             () => new ProbeDebugCenterPageDrawer("advisor"));
 
                         DebugCenterPageRegistry.Register(
@@ -54,7 +56,7 @@ namespace RimMind.Tests.Contracts
                                 "RimMind.Storyteller.Hub.Tab",
                                 55,
                                 IsDefault: false,
-                                OwnerModId: RimMindOwnerConsts.StorytellerModId),
+                                OwnerModId: storytellerOwner),
                             () => new ProbeDebugCenterPageDrawer("storyteller"));
 
                         var allAfterRegister = DebugCenterPageRegistry.GetAll();
@@ -68,7 +70,7 @@ namespace RimMind.Tests.Contracts
                         var createdDrawer = Assert.IsType<ProbeDebugCenterPageDrawer>(DebugCenterPageRegistry.Create("advisor_diagnostics"));
                         Assert.Equal("advisor", createdDrawer.Tag);
 
-                        int removedAdvisor = DebugCenterPageRegistry.UnregisterByOwner(RimMindOwnerConsts.AdvisorModId);
+                        int removedAdvisor = DebugCenterPageRegistry.UnregisterByOwner(advisorOwner);
                         Assert.Equal(1, removedAdvisor);
                         Assert.Null(DebugCenterPageRegistry.Find("advisor_diagnostics"));
                         Assert.NotNull(DebugCenterPageRegistry.Find("storyteller_timeline"));
@@ -115,9 +117,9 @@ namespace RimMind.Tests.Contracts
                     {
                         AIProviderRegistry.ResetToDefaults();
 
-                        // Built-in defaults: openai requires key, player2 does not; unregistered provider defaults to requiring key
+                        // Built-in default: only openai is pre-registered; unregistered providers default to requiring key until registered
                         Assert.True(AIProviderRegistry.RequiresApiKey("openai", null));
-                        Assert.False(AIProviderRegistry.RequiresApiKey("player2", null));
+                        Assert.True(AIProviderRegistry.RequiresApiKey("player2", null));
                         Assert.True(AIProviderRegistry.RequiresApiKey("extended_service", null));
                         Assert.Null(AIProviderRegistry.GetSettingsTabId("extended_service"));
 
@@ -160,7 +162,7 @@ namespace RimMind.Tests.Contracts
             ContractCaseRunner.Run(
                 ("TenDayPlaythroughRunner does not contain fabricated prompts, fallback generators, scripted base building, or survival cheats", () =>
                 {
-                    string runnerSource = ReadSource("Infrastructure/UI/DebugActions/TenDayPlaythroughRunner.cs");
+                    string runnerSource = ReadDevHarness("TenDayPlaythroughRunner.cs");
 
                     Assert.DoesNotContain("GenerateDynamicMorningThoughtFallback", runnerSource, StringComparison.Ordinal);
                     Assert.DoesNotContain("GenerateDynamicSocialDialogueFallback", runnerSource, StringComparison.Ordinal);
@@ -175,7 +177,7 @@ namespace RimMind.Tests.Contracts
                 }),
                 ("TenDayPlaythroughRunner does not hardcode mcocdaa.RimMindMemory package check", () =>
                 {
-                    string runnerSource = ReadSource("Infrastructure/UI/DebugActions/TenDayPlaythroughRunner.cs");
+                    string runnerSource = ReadDevHarness("TenDayPlaythroughRunner.cs");
 
                     Assert.DoesNotContain("mcocdaa.RimMindMemory", runnerSource, StringComparison.OrdinalIgnoreCase);
                 }));
@@ -194,6 +196,9 @@ namespace RimMind.Tests.Contracts
             {
             }
         }
+
+        private static string ReadDevHarness(string relativePath) =>
+            File.ReadAllText(Path.Combine(CoreRoot(), "DevHarness", relativePath.Replace('/', Path.DirectorySeparatorChar)));
 
         private static string ReadSource(string relativePath) =>
             File.ReadAllText(Path.Combine(CoreRoot(), "Source", relativePath.Replace('/', Path.DirectorySeparatorChar)));

@@ -24,7 +24,6 @@ using RimMind.Application.Features.Pipeline.Unified;
 using RimMind.Application.Features.Requests;
 using RimMind.Application.Features.Requests.Queue;
 using RimMind.Infrastructure;
-using RimMind.Infrastructure.Cache;
 using RimMind.Presentation.Agent;
 using RimMind.Presentation.Settings;
 using RimMind.Presentation.Runtime.Composition;
@@ -78,14 +77,12 @@ namespace RimMind.Presentation.Runtime
             public IFlywheelParameterStore ParameterStore { get => ResolveRequired<IFlywheelParameterStore>(); init => _overrides[typeof(IFlywheelParameterStore)] = value; }
 
             // Infrastructure layer services
-            public IAudioPlayer AudioPlayer { get => ResolveRequired<IAudioPlayer>(); init => _overrides[typeof(IAudioPlayer)] = value; }
             public ITickProvider TickProvider { get => ResolveRequired<ITickProvider>(); init => _overrides[typeof(ITickProvider)] = value; }
             public IThreadChecker ThreadChecker { get => ResolveRequired<IThreadChecker>(); init => _overrides[typeof(IThreadChecker)] = value; }
             public ILogSink LogSink { get => ResolveRequired<ILogSink>(); init => _overrides[typeof(ILogSink)] = value; }
             public ITranslationService TranslationService { get => ResolveRequired<ITranslationService>(); init => _overrides[typeof(ITranslationService)] = value; }
             public IGameMechanismRegistry MechanismRegistry { get => ResolveRequired<IGameMechanismRegistry>(); init => _overrides[typeof(IGameMechanismRegistry)] = value; }
             public IWindowService? WindowService { get => ResolveOptional<IWindowService>(); init => _overrides[typeof(IWindowService)] = value; }
-            public IPlayer2Lifecycle Player2Lifecycle { get => ResolveRequired<IPlayer2Lifecycle>(); init => _overrides[typeof(IPlayer2Lifecycle)] = value; }
 
             // Presentation layer services
             public IProviderRegistry ProviderRegistry { get => ResolveRequired<IProviderRegistry>(); init => _overrides[typeof(IProviderRegistry)] = value; }
@@ -178,8 +175,7 @@ namespace RimMind.Presentation.Runtime
                     logSink,
                     npcManagers,
                     infraBag.TranslationService,
-                    flywheelParameterStore,
-                    new EmbedCache());
+                    flywheelParameterStore);
                 owned.Add(new ActionLease(contextServices.InnerVoiceHandler.StopListening));
                 var lifecycleCleanupKey = agentBus.Subscribe<Domain.Events.AgentLifecycleEvent>(evt =>
                 {
@@ -259,7 +255,10 @@ namespace RimMind.Presentation.Runtime
                 ClientComposition.RegisterBuiltinClientFactories(
                     clientServices.ClientFactoryRegistry,
                     logSink,
-                    openAISettings ?? resolvedSettings as IOpenAISettings);
+                    openAISettings ?? resolvedSettings as IOpenAISettings,
+                    extensions.GetExtensionRegistry<IProviderSettingsDrawer>(),
+                    extensions.GetExtensionRegistry<IGameScopedService>(),
+                    resolvedSettings);
                 var remoteSync = ClientComposition.ComposeRemoteSync(services, logSink);
                 UiComposition.RegisterRemoteSyncSettingsTab(
                     extensions.GetExtensionRegistry<ISettingsTab>(),
@@ -271,7 +270,7 @@ namespace RimMind.Presentation.Runtime
                 var lifecycle = new RimMindLifecycleManager(
                     result.Telemetry,
                     result.ContextEngine,
-                    result.Player2Lifecycle,
+                    extensions.GetExtensionRegistry<IGameScopedService>(),
                     result.AgentBus,
                     result.ContextKeyRegistry);
                 var extensionManager = new RimMindExtensionManager(

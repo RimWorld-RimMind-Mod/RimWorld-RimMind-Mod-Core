@@ -26,7 +26,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
         private const float RemoteConnectTimeout = 60f;
 
         public const string GameClientId = "019a8368-b00b-72bc-b367-2825079dc6fb";
-        private static string LocalUrl => $"http://localhost:{RimMindDefaults.Player2LocalPort}";
+        private static string LocalUrl => $"http://localhost:{Player2Defaults.LocalPort}";
 
         private static volatile Player2Client? _activeInstance;
 

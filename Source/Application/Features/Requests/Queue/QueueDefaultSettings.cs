@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using RimMind.Application.Common.Helpers;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Application.Common.Models;
 using RimMind.Application.Common.Models.Client;
+using RimMind.Application.Common.Models.Context;
 using RimMind.Domain.Enums;
 
 namespace RimMind.Application.Features.Requests.Queue
@@ -56,8 +58,12 @@ namespace RimMind.Application.Features.Requests.Queue
         public void SetProviderOption(string key, string value) { }
         public void Persist() { /* Null Object: defaults are immutable, nothing to persist */ }
 
-        AgentAutonomyLevel IAgentAutonomySettings.AutonomyLevel { get => AgentAutonomyLevel.Autonomous; set { } }
+        AgentAutonomyLevel IAgentAutonomySettings.AutonomyLevel { get => AgentAutonomyLevel.Guided; set { } }
         bool IAgentAutonomySettings.ShouldApproveAction(RiskLevel risk) => risk <= RiskLevel.Medium;
+
+        IReadOnlyCollection<string> IContextIncludeSettings.DisabledKeys => Context.DisabledKeys;
+        bool IContextIncludeSettings.IsKeyEnabled(string key) => Context.IsKeyEnabled(key);
+        void IContextIncludeSettings.SetKeyEnabled(string key, bool enabled) => Context.SetKeyEnabled(key, enabled);
 
         bool IPawnIncludeSettings.IncludeRace { get => Context.IncludeRace; set => Context.IncludeRace = value; }
         bool IPawnIncludeSettings.IncludeAge { get => Context.IncludeAge; set => Context.IncludeAge = value; }
@@ -107,9 +113,9 @@ namespace RimMind.Application.Features.Requests.Queue
 
     internal sealed class DefaultContextSettings : IContextSettings
     {
-        private const int kMaxCacheEntries = RimMindDefaults.MaxCacheEntries;
-        private const float kMoodDiffThreshold = RimMindDefaults.DefaultMoodDiffThreshold;
-        private const float kTemperatureDiffThreshold = RimMindDefaults.DefaultTemperatureDiffThreshold;
+        private static readonly HashSet<string> SharedDisabledKeys = new HashSet<string>(
+            ContextIncludeKeys.DefaultDisabledKeys,
+            StringComparer.OrdinalIgnoreCase);
 
         public float ContextBudget { get => RimMindDefaults.DefaultContextBudget; set { } }
         public int ContextBriefLimit => RimMindDefaults.DefaultBriefLimit;
@@ -118,39 +124,44 @@ namespace RimMind.Application.Features.Requests.Queue
         public float ThreatThresholdHigh => RimMindDefaults.DefaultThreatThresholdHigh;
         public float ThreatThresholdMedium => RimMindDefaults.DefaultThreatThresholdMedium;
         public float ThreatThresholdLow => RimMindDefaults.DefaultThreatThresholdLow;
-        public int MaxCacheEntries => kMaxCacheEntries;
-        public float MoodDiffThreshold => kMoodDiffThreshold;
-        public float TemperatureDiffThreshold => kTemperatureDiffThreshold;
-        public bool IncludeRace { get => true; set { } }
-        public bool IncludeAge { get => true; set { } }
-        public bool IncludeGender { get => true; set { } }
-        public bool IncludeBackstory { get => true; set { } }
-        public bool IncludeIdeology { get => false; set { } }
-        public bool IncludeTraits { get => true; set { } }
-        public bool IncludeSkills { get => true; set { } }
+        public int MaxCacheEntries => RimMindDefaults.MaxCacheEntries;
+        public float MoodDiffThreshold => RimMindDefaults.DefaultMoodDiffThreshold;
+        public float TemperatureDiffThreshold => RimMindDefaults.DefaultTemperatureDiffThreshold;
         public int MinSkillLevel { get => RimMindDefaults.DefaultMinSkillLevel; set { } }
-        public bool IncludeHealth { get => true; set { } }
-        public bool IncludeCapacities { get => true; set { } }
-        public bool IncludeMood { get => true; set { } }
-        public bool IncludeMoodThoughts { get => false; set { } }
-        public bool IncludeCurrentJob { get => true; set { } }
-        public bool IncludeWorkPriorities { get => true; set { } }
-        public bool IncludeEquipment { get => true; set { } }
-        public bool IncludeInventory { get => false; set { } }
-        public bool IncludeLocation { get => false; set { } }
-        public bool IncludeRelations { get => true; set { } }
-        public bool IncludeGenes { get => true; set { } }
-        public bool IncludeSurroundings { get => false; set { } }
-        public bool IncludeCombatStatus { get => true; set { } }
-        public bool IncludeGameTime { get => true; set { } }
-        public bool IncludeColonistCount { get => true; set { } }
-        public bool IncludeColonistNames { get => true; set { } }
-        public bool IncludeWealth { get => false; set { } }
-        public bool IncludeFood { get => true; set { } }
-        public bool IncludeSeason { get => true; set { } }
-        public bool IncludeWeather { get => true; set { } }
-        public bool IncludeThreats { get => true; set { } }
-        public void ApplyPreset(ContextPreset preset) { /* Intentionally empty: Null Object pattern — defaults are immutable */ }
-        public void ResetToDefault() { /* Intentionally empty: Null Object pattern — defaults are immutable */ }
+
+        public IReadOnlyCollection<string> DisabledKeys => SharedDisabledKeys;
+        public bool IsKeyEnabled(string key) => string.IsNullOrWhiteSpace(key) || !SharedDisabledKeys.Contains(key);
+        public void SetKeyEnabled(string key, bool enabled) { /* Immutable null-object default */ }
+
+        public bool IncludeRace { get => IsKeyEnabled(ContextIncludeKeys.Race); set { } }
+        public bool IncludeAge { get => IsKeyEnabled(ContextIncludeKeys.Age); set { } }
+        public bool IncludeGender { get => IsKeyEnabled(ContextIncludeKeys.Gender); set { } }
+        public bool IncludeBackstory { get => IsKeyEnabled(ContextIncludeKeys.Backstory); set { } }
+        public bool IncludeIdeology { get => IsKeyEnabled(ContextIncludeKeys.Ideology); set { } }
+        public bool IncludeTraits { get => IsKeyEnabled(ContextIncludeKeys.Traits); set { } }
+        public bool IncludeSkills { get => IsKeyEnabled(ContextIncludeKeys.Skills); set { } }
+        public bool IncludeHealth { get => IsKeyEnabled(ContextIncludeKeys.Health); set { } }
+        public bool IncludeCapacities { get => IsKeyEnabled(ContextIncludeKeys.Capacities); set { } }
+        public bool IncludeMood { get => IsKeyEnabled(ContextIncludeKeys.Mood); set { } }
+        public bool IncludeMoodThoughts { get => IsKeyEnabled(ContextIncludeKeys.MoodThoughts); set { } }
+        public bool IncludeCurrentJob { get => IsKeyEnabled(ContextIncludeKeys.CurrentJob); set { } }
+        public bool IncludeWorkPriorities { get => IsKeyEnabled(ContextIncludeKeys.WorkPriorities); set { } }
+        public bool IncludeEquipment { get => IsKeyEnabled(ContextIncludeKeys.Equipment); set { } }
+        public bool IncludeInventory { get => IsKeyEnabled(ContextIncludeKeys.Inventory); set { } }
+        public bool IncludeLocation { get => IsKeyEnabled(ContextIncludeKeys.Location); set { } }
+        public bool IncludeRelations { get => IsKeyEnabled(ContextIncludeKeys.Relations); set { } }
+        public bool IncludeGenes { get => IsKeyEnabled(ContextIncludeKeys.Genes); set { } }
+        public bool IncludeSurroundings { get => IsKeyEnabled(ContextIncludeKeys.Surroundings); set { } }
+        public bool IncludeCombatStatus { get => IsKeyEnabled(ContextIncludeKeys.CombatStatus); set { } }
+        public bool IncludeGameTime { get => IsKeyEnabled(ContextIncludeKeys.GameTime); set { } }
+        public bool IncludeColonistCount { get => IsKeyEnabled(ContextIncludeKeys.ColonistCount); set { } }
+        public bool IncludeColonistNames { get => IsKeyEnabled(ContextIncludeKeys.ColonistNames); set { } }
+        public bool IncludeWealth { get => IsKeyEnabled(ContextIncludeKeys.Wealth); set { } }
+        public bool IncludeFood { get => IsKeyEnabled(ContextIncludeKeys.Food); set { } }
+        public bool IncludeSeason { get => IsKeyEnabled(ContextIncludeKeys.Season); set { } }
+        public bool IncludeWeather { get => IsKeyEnabled(ContextIncludeKeys.Weather); set { } }
+        public bool IncludeThreats { get => IsKeyEnabled(ContextIncludeKeys.Threats); set { } }
+        public void ApplyPreset(ContextPreset preset) { /* Immutable null-object default */ }
+        public void ResetToDefault() { /* Immutable null-object default */ }
     }
 }
