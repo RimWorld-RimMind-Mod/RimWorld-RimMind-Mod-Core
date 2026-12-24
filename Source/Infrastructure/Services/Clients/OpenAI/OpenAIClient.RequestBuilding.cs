@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using Newtonsoft.Json;
+using RimMind.Application.Features.Llm;
 
 namespace RimMind.Infrastructure.Services.Clients.OpenAI
 {
@@ -61,7 +60,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
 
             if (!_settings.ForceJsonMode)
             {
-                return OpenAIRequestSerializer.BuildRequestJson(
+                return OpenAIWireCodec.BuildRequestJson(
                     StripJsonSchema(envelope), model, _settings.MaxTokens, stream, forceJsonMode: false);
             }
 
@@ -73,17 +72,17 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
 
             if (string.Equals(formatMode, "none", StringComparison.OrdinalIgnoreCase))
             {
-                return OpenAIRequestSerializer.BuildRequestJson(
+                return OpenAIWireCodec.BuildRequestJson(
                     StripJsonSchema(envelope), model, _settings.MaxTokens, stream, forceJsonMode: false);
             }
 
             if (string.Equals(formatMode, "json_object", StringComparison.OrdinalIgnoreCase))
             {
-                return OpenAIRequestSerializer.BuildRequestJson(
+                return OpenAIWireCodec.BuildRequestJson(
                     StripJsonSchema(envelope), model, _settings.MaxTokens, stream, forceJsonMode: true);
             }
 
-            return OpenAIRequestSerializer.BuildRequestJson(
+            return OpenAIWireCodec.BuildRequestJson(
                 envelope, model, _settings.MaxTokens, stream, forceJsonMode: _settings.ForceJsonMode);
         }
 
@@ -94,9 +93,6 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
 
             return modelName!.Trim();
         }
-
-        private static void EnsureJsonKeyword(List<MessageDto> messages)
-            => OpenAIRequestSerializer.EnsureJsonKeyword(messages);
 
         private static string FormatEndpoint(string baseUrl)
         {

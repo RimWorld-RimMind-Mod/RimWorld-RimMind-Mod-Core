@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using RimMind.Application.Common.Interfaces.Client;
 using RimMind.Application.Features.Llm;
-using RimMind.Infrastructure.Services.Clients.Shared;
 
 namespace RimMind.Infrastructure.Services.Clients
 {
@@ -35,10 +34,10 @@ namespace RimMind.Infrastructure.Services.Clients
             }
 
             public HttpException(string message, int statusCode, string? responseBody)
-                : base(LogSanitizer.ForLog(message))
+                : base(LogSecretRedactor.ForLog(message))
             {
                 StatusCode = statusCode;
-                ResponseBody = responseBody == null ? null : LogSanitizer.ForLog(responseBody, ClassificationBodyMaxChars);
+                ResponseBody = responseBody == null ? null : LogSecretRedactor.ForLog(responseBody, ClassificationBodyMaxChars);
             }
 
             /// <summary>Builds the exception used for every non-success HTTP status (buffered and streaming paths).</summary>

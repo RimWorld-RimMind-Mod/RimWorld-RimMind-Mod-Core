@@ -258,7 +258,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
             int attempt,
             bool logSuccessDetails)
         {
-            var parsed = OpenAIRequestSerializer.ParseResponse(responseText, envelope);
+            var parsed = OpenAIWireCodec.ParseResponse(responseText, envelope);
             if (sw.IsRunning) sw.Stop();
 
             if (parsed.IsErr)
@@ -301,7 +301,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                 }
                 else if (_settings.DebugLogging)
                 {
-                    _logSink?.LogFromBackground($"[RimMind-Core] << {envelope.RequestId} ({val.TokensUsed} tok{cacheSuffix})\n{LogSanitizer.ForLog(val.Content, LogSanitizer.DebugPayloadMaxChars)}");
+                    _logSink?.LogFromBackground($"[RimMind-Core] << {envelope.RequestId} ({val.TokensUsed} tok{cacheSuffix})\n{LogSecretRedactor.ForLog(val.Content, LogSecretRedactor.DebugPayloadMaxChars)}");
                 }
             }
 
@@ -342,7 +342,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                     endpointOverride: node.ApiEndpoint);
 
                 if (_settings.DebugLogging)
-                    _logSink?.LogFromBackground($"[RimMind-Core] >> {envelope.RequestId} (node={node.Name}, model={effectiveModel})\n{LogSanitizer.ForLog(json, LogSanitizer.DebugPayloadMaxChars)}");
+                    _logSink?.LogFromBackground($"[RimMind-Core] >> {envelope.RequestId} (node={node.Name}, model={effectiveModel})\n{LogSecretRedactor.ForLog(json, LogSecretRedactor.DebugPayloadMaxChars)}");
 
                 var sw = Stopwatch.StartNew();
                 try
@@ -399,7 +399,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                     {
                         var nextNode = candidates[attempt + 1];
                         _logSink?.LogFromBackground(
-                            $"[RimMind-Core] Node '{node.Name}' ({node.ApiEndpoint}, model={node.ModelName}) failed for {envelope.RequestId} ({LogSanitizer.ForLog(ex.Message)}). " +
+                            $"[RimMind-Core] Node '{node.Name}' ({node.ApiEndpoint}, model={node.ModelName}) failed for {envelope.RequestId} ({LogSecretRedactor.ForLog(ex.Message)}). " +
                             $"Failing over to backup node '{nextNode.Name}' ({nextNode.ApiEndpoint}, model={nextNode.ModelName})...", isWarning: false);
                     }
                 }
@@ -503,7 +503,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                     endpointOverride: node.ApiEndpoint);
 
                 if (_settings.DebugLogging)
-                    _logSink?.LogFromBackground($"[RimMind-Core] >> Stream {envelope.RequestId} (node={node.Name}, model={effectiveModel})\n{LogSanitizer.ForLog(json, LogSanitizer.DebugPayloadMaxChars)}");
+                    _logSink?.LogFromBackground($"[RimMind-Core] >> Stream {envelope.RequestId} (node={node.Name}, model={effectiveModel})\n{LogSecretRedactor.ForLog(json, LogSecretRedactor.DebugPayloadMaxChars)}");
 
                 var contentBuilder = new StringBuilder();
                 var toolCallAccumulator = new StreamingToolCallAccumulator();
@@ -662,7 +662,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                     if (emittedAnyChunk)
                     {
                         _logSink?.LogFromBackground(
-                            $"[RimMind-Core] Stream node '{node.Name}' ({node.ApiEndpoint}, model={node.ModelName}) failed mid-stream for {envelope.RequestId} ({LogSanitizer.ForLog(ex.Message)}); aborting failover because partial output was already emitted.",
+                            $"[RimMind-Core] Stream node '{node.Name}' ({node.ApiEndpoint}, model={node.ModelName}) failed mid-stream for {envelope.RequestId} ({LogSecretRedactor.ForLog(ex.Message)}); aborting failover because partial output was already emitted.",
                             isWarning: true);
                         break;
                     }
@@ -671,7 +671,7 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
                     {
                         var nextNode = candidates[attempt + 1];
                         _logSink?.LogFromBackground(
-                            $"[RimMind-Core] Stream node '{node.Name}' ({node.ApiEndpoint}, model={node.ModelName}) failed for {envelope.RequestId} ({LogSanitizer.ForLog(ex.Message)}). " +
+                            $"[RimMind-Core] Stream node '{node.Name}' ({node.ApiEndpoint}, model={node.ModelName}) failed for {envelope.RequestId} ({LogSecretRedactor.ForLog(ex.Message)}). " +
                             $"Failing over to backup node '{nextNode.Name}' ({nextNode.ApiEndpoint}, model={nextNode.ModelName})...", isWarning: false);
                     }
                 }

@@ -134,7 +134,7 @@ namespace RimMind.Presentation.UI
                 }
                 catch (Exception ex)
                 {
-                    string safeMessage = RimMind.Infrastructure.Services.Clients.Shared.LogSanitizer.ForLog(ex.Message);
+                    string safeMessage = RimMind.Application.Features.Llm.LogSecretRedactor.ForLog(ex.Message);
                     string status = SafeFormat(exceptionFormat, safeMessage);
                     PostToMainThread(() => TryPublishConnectionTest(operation, status, failColor));
                 }

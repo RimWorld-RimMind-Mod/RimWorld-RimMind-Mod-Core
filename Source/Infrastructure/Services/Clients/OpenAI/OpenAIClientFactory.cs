@@ -2,12 +2,11 @@ using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Helpers;
 using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Client;
-using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Domain.Common;
 
 namespace RimMind.Infrastructure.Services.Clients.OpenAI
 {
-    public class OpenAIClientFactory : IAIClientFactory
+    public class OpenAIClientFactory : AIClientFactoryBase
     {
         private readonly IOpenAISettings? _openAISettings;
         private readonly ILogSink? _logSink;
@@ -43,19 +42,17 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
             _logSink = logSink;
         }
 
-        public string Id => AIProviders.OpenAI;
-        public string OwnerModId => RimMindOwnerConsts.CoreModId;
-        public string ProviderId => AIProviders.OpenAI;
-        public bool RequiresApiKey => true;
-        public string DisplayLabel => global::Verse.Translator.CanTranslate("RimMind.Settings.Provider.OpenAI")
+        public override string OwnerModId => RimMindOwnerConsts.CoreModId;
+        public override string ProviderId => AIProviders.OpenAI;
+        public override bool RequiresApiKey => true;
+        public override string DisplayLabel => global::Verse.Translator.CanTranslate("RimMind.Settings.Provider.OpenAI")
             ? (string)global::Verse.Translator.Translate("RimMind.Settings.Provider.OpenAI")
             : "OpenAI Compatible";
-        public string? DefaultEndpoint => "https://api.openai.com/v1";
-        public string? DefaultModelName => "gpt-4o-mini";
-        public int OrderWeight => 10;
-        public bool VisibleInMenu => true;
+        public override string? DefaultEndpoint => "https://api.openai.com/v1";
+        public override string? DefaultModelName => "gpt-4o-mini";
+        public override int OrderWeight => 10;
 
-        public IAIClient Create(ISettingsProvider settings)
+        public override IAIClient Create(IAIClientSettings settings)
         {
             var resolvedSettings = settings != null
                 ? new OpenAISettingsAdapter(settings)
@@ -66,9 +63,9 @@ namespace RimMind.Infrastructure.Services.Clients.OpenAI
 
         private sealed class OpenAISettingsAdapter : IOpenAISettings
         {
-            private readonly ISettingsProvider _settings;
+            private readonly IAIClientSettings _settings;
 
-            public OpenAISettingsAdapter(ISettingsProvider settings)
+            public OpenAISettingsAdapter(IAIClientSettings settings)
             {
                 _settings = settings;
             }

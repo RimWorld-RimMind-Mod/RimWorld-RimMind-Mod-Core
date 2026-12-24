@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using RimMind.Application.Common.Interfaces;
 using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Internal;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.ValueObjects;
 using Newtonsoft.Json;
 using RimWorld;
@@ -89,7 +90,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
                         {
                             _lastProbeUtc = DateTime.UtcNow;
                         }
-                        logSink?.LogFromBackground($"[RimMind-Core] Player2 probe error: {Shared.LogSanitizer.ForLog(ex.Message)}");
+                        logSink?.LogFromBackground($"[RimMind-Core] Player2 probe error: {LogSecretRedactor.ForLog(ex.Message)}");
                         return null;
                     }
                 });
@@ -161,7 +162,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             }
             catch (Exception ex)
             {
-                logSink?.LogFromBackground($"[RimMind-Core] Local Player2 detection failed: {Shared.LogSanitizer.ForLog(ex.Message)}");
+                logSink?.LogFromBackground($"[RimMind-Core] Local Player2 detection failed: {LogSecretRedactor.ForLog(ex.Message)}");
                 return null;
             }
         }
@@ -190,7 +191,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
                             ? MessageTypeDefOf.PositiveEvent
                             : MessageTypeDefOf.CautionInput);
                 }
-                catch (Exception ex) { RimMindErrors.Warn($"[RimMind-Core] Failed to show notification: {Shared.LogSanitizer.ForLog(ex.Message)}"); }
+                catch (Exception ex) { RimMindErrors.Warn($"[RimMind-Core] Failed to show notification: {LogSecretRedactor.ForLog(ex.Message)}"); }
             });
         }
     }

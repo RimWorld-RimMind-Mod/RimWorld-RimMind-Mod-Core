@@ -12,6 +12,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RimMind.Application.Common.Models.Npc;
+using RimMind.Application.Features.Llm;
 using RimMind.Infrastructure.Services.Clients;
 using RimMind.Infrastructure.Services.Clients.OpenAI;
 using RimMind.Infrastructure.Services.Clients.Player2;
@@ -265,7 +266,7 @@ namespace RimMind.Tests.Contracts
         }
 
         [Fact]
-        public void ClientExceptionMapper_AndLogSanitizer_DistinguishTimeoutCancellation_AndRedactSecrets()
+        public void ClientExceptionMapper_AndLogSecretRedactor_DistinguishTimeoutCancellation_AndRedactSecrets()
         {
             using var uncancelledCts = new CancellationTokenSource();
             var timeoutErr = ClientExceptionMapper.MapException(new TaskCanceledException("request timed out"), "OpenAIClient", "req-1", "request", null, callerToken: uncancelledCts.Token);
@@ -280,7 +281,7 @@ namespace RimMind.Tests.Contracts
             Assert.Equal(RimMindErrorCode.ClientTransientFailure, ioErr.Error.Code);
 
             string rawLog = "Authorization: Bearer sk-secret1234567890abcdef and api_key=\"oc_sk_topsecret987654321\"";
-            string sanitized = LogSanitizer.ForLog(rawLog, 500);
+            string sanitized = LogSecretRedactor.ForLog(rawLog, 500);
             Assert.DoesNotContain("sk-secret1234567890abcdef", sanitized);
             Assert.DoesNotContain("oc_sk_topsecret987654321", sanitized);
             Assert.Contains("***", sanitized);

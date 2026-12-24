@@ -2,6 +2,7 @@ using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Interfaces.Abstractions;
 using RimMind.Application.Common.Interfaces.Client;
 using RimMind.Application.Common.Interfaces.Internal;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.Common;
 
 namespace RimMind.Infrastructure.Services.Clients.Player2
@@ -36,7 +37,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             catch (System.Exception ex)
             {
                 _logSink?.LogFromBackground(
-                    $"[RimMind-Core] Failed to create Player2 client: {Shared.LogSanitizer.ForLog(ex.Message)}",
+                    $"[RimMind-Core] Failed to create Player2 client: {LogSecretRedactor.ForLog(ex.Message)}",
                     isWarning: true);
                 return null!;
             }
