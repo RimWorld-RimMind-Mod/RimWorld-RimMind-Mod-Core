@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using RimMind.Application.Common.Models;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.Common;
 using RimMind.Domain.ValueObjects;
 using RimWorld;
@@ -51,11 +52,11 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
                 if (response.IsSuccessStatusCode)
                     return RawResponse.Ok(content);
                 string detail = !string.IsNullOrWhiteSpace(content)
-                    ? Shared.LogSanitizer.ForLog(content)
+                    ? LogSecretRedactor.ForLog(content)
                     : (response.ReasonPhrase ?? $"HTTP {(int)response.StatusCode}");
                 return RawResponse.Err(RimMindErrors.ClientTransient(detail));
             }
-            catch (Exception ex) { return RawResponse.Err(RimMindErrors.ClientTransient(Shared.LogSanitizer.ForLog(ex.Message), ex)); }
+            catch (Exception ex) { return RawResponse.Err(RimMindErrors.ClientTransient(LogSecretRedactor.ForLog(ex.Message), ex)); }
         }
     }
 

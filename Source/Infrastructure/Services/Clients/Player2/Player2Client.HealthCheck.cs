@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using RimMind.Application.Common.Interfaces;
 using RimMind.Application.Common.Models;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.ValueObjects;
 using RimWorld;
 using Verse;
@@ -37,7 +38,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             }
             catch (Exception ex)
             {
-                _logSink?.LogFromBackground($"[RimMind-Core] Player2 health check loop crashed: {Shared.LogSanitizer.ForLog(ex.Message)}", isWarning: true);
+                _logSink?.LogFromBackground($"[RimMind-Core] Player2 health check loop crashed: {LogSecretRedactor.ForLog(ex.Message)}", isWarning: true);
                 lock (_healthCheckLock)
                 {
                     _healthCheckActive = false;
@@ -71,7 +72,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             catch (Exception ex)
             {
                 _logSink?.LogFromBackground(
-                    $"[RimMind-Core] Player2 health check exception: {Shared.LogSanitizer.ForLog(ex.Message)}", isWarning: true);
+                    $"[RimMind-Core] Player2 health check exception: {LogSecretRedactor.ForLog(ex.Message)}", isWarning: true);
             }
         }
 
@@ -122,7 +123,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
                 using var response = await SharedHttpClient.GetAsync($"{LocalUrl}/v1/health", cts.Token).ConfigureAwait(false);
                 return (int)response.StatusCode == 200;
             }
-            catch (Exception ex) { RimMindErrors.Warn($"[RimMind-Core] Player2 local availability check failed: {Shared.LogSanitizer.ForLog(ex.Message)}"); return false; }
+            catch (Exception ex) { RimMindErrors.Warn($"[RimMind-Core] Player2 local availability check failed: {LogSecretRedactor.ForLog(ex.Message)}"); return false; }
         }
 
         internal void InitiateHealthCheckIfNeeded()

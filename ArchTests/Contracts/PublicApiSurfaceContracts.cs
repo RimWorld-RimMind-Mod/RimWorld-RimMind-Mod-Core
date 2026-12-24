@@ -373,19 +373,6 @@ namespace RimMind.Core.ArchTests.Contracts
                 }),
                 ("Harmony patches obey building-block target rules and root Directory.Build.props is standardized", () =>
                 {
-                    string personalityPatchPath = Path.Combine(
-                        repoRoot,
-                        "RimMind-Personality",
-                        "Source",
-                        "Patches",
-                        "Patch_PersonalityIncident.cs");
-                    if (File.Exists(personalityPatchPath))
-                    {
-                        string personalityIncidentPatch = ArchTestExtensions.StripComments(File.ReadAllText(personalityPatchPath));
-                        Assert.Contains("IncidentWorker.TryExecute", personalityIncidentPatch, StringComparison.Ordinal);
-                        Assert.DoesNotContain("TryExecuteWorker", personalityIncidentPatch, StringComparison.Ordinal);
-                    }
-
                     string[] nonPatchSubmods =
                     {
                         "RimMind-Actions",

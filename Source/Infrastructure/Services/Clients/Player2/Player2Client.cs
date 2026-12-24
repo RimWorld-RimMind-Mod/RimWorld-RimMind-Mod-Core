@@ -13,6 +13,7 @@ using RimMind.Application.Common.Models;
 using RimMind.Application.Common.Models.Client;
 using RimMind.Application.Common.Models.Npc;
 using RimMind.Application.Common.Helpers;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.Common;
 using RimMind.Domain.ValueObjects;
 using RimMind.Infrastructure.Services.Clients.Shared;
@@ -165,7 +166,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             (string endpoint, string json) = BuildPayload(envelope, stream: false);
 
             if (_settings.DebugLogging)
-                _logSink?.LogFromBackground($"[RimMind-Core] >> {envelope.RequestId} (Player2)\n{LogSanitizer.ForLog(json, LogSanitizer.DebugPayloadMaxChars)}");
+                _logSink?.LogFromBackground($"[RimMind-Core] >> {envelope.RequestId} (Player2)\n{LogSecretRedactor.ForLog(json, LogSecretRedactor.DebugPayloadMaxChars)}");
 
             var sw = Stopwatch.StartNew();
             try
@@ -181,7 +182,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
                 sw.Stop();
 
                 if (_settings.DebugLogging)
-                    _logSink?.LogFromBackground($"[RimMind-Core] << {envelope.RequestId} ({tokens} tok)\n{LogSanitizer.ForLog(content, LogSanitizer.DebugPayloadMaxChars)}");
+                    _logSink?.LogFromBackground($"[RimMind-Core] << {envelope.RequestId} ({tokens} tok)\n{LogSecretRedactor.ForLog(content, LogSecretRedactor.DebugPayloadMaxChars)}");
 
                 var response = new RimMind.Domain.Llm.LlmResponse
                 {
@@ -254,7 +255,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             (string endpoint, string json) = BuildPayload(envelope, stream: true);
 
             if (_settings.DebugLogging)
-                _logSink?.LogFromBackground($"[RimMind-Core] >> Stream {envelope.RequestId} (Player2)\n{LogSanitizer.ForLog(json, LogSanitizer.DebugPayloadMaxChars)}");
+                _logSink?.LogFromBackground($"[RimMind-Core] >> Stream {envelope.RequestId} (Player2)\n{LogSecretRedactor.ForLog(json, LogSecretRedactor.DebugPayloadMaxChars)}");
 
             var contentBuilder = new StringBuilder();
             var toolCallAccumulator = new StreamingToolCallAccumulator();
@@ -387,29 +388,15 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             else
             {
                 string endpoint = $"{baseUrl}/v1/chat/completions";
-                var body = new Player2RequestDto
-                {
-                    Model = "default",
-                    Messages = BuildEnvelopePlayer2Messages(envelope),
-                    MaxTokens = maxTokens,
-                    Temperature = envelope.Temperature,
-                    Stream = stream,
-                };
-
-                if (OpenAI.OpenAIRequestSerializer.TryParseJson(envelope.JsonSchema, out var parsedSchema))
-                {
-                    body.ResponseFormat = new { type = "json_schema", json_schema = new { name = "response", schema = parsedSchema } };
-                }
-
-                var (tools, toolChoice) = OpenAI.OpenAIRequestSerializer.BuildTools(envelope);
-                if (tools != null && tools.Count > 0)
-                {
-                    body.Tools = tools.Cast<object>().ToList();
-                    body.ToolChoice = toolChoice;
-                }
-
-                string json = JsonConvert.SerializeObject(body, Formatting.None,
-                    new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                string json = OpenAIWireCodec.BuildRequestJson(
+                    envelope,
+                    modelName: "default",
+                    defaultMaxTokens: defaultMaxTokens,
+                    stream: stream,
+                    forceJsonMode: false,
+                    omitZeroMaxTokens: false,
+                    customizePayload: stream ? obj => obj.Remove("stream_options") : null,
+                    allowVisionAttachments: false);
                 return (endpoint, json);
             }
         }
@@ -437,7 +424,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             }
             catch (Exception ex)
             {
-                return Result<bool, RimMindError>.Err(RimMindErrors.RemoteBackendFailed($"SpawnNpcAsync failed: {LogSanitizer.ForLog(ex.Message)}", ex));
+                return Result<bool, RimMindError>.Err(RimMindErrors.RemoteBackendFailed($"SpawnNpcAsync failed: {LogSecretRedactor.ForLog(ex.Message)}", ex));
             }
         }
 
@@ -453,7 +440,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             }
             catch (Exception ex)
             {
-                return Result<bool, RimMindError>.Err(RimMindErrors.RemoteBackendFailed($"KillNpcAsync failed: {LogSanitizer.ForLog(ex.Message)}", ex));
+                return Result<bool, RimMindError>.Err(RimMindErrors.RemoteBackendFailed($"KillNpcAsync failed: {LogSecretRedactor.ForLog(ex.Message)}", ex));
             }
         }
 
@@ -470,41 +457,13 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             }
             catch (Exception ex)
             {
-                return Result<List<string>, RimMindError>.Err(RimMindErrors.RemoteBackendFailed($"QueryNpcMemoriesAsync failed: {LogSanitizer.ForLog(ex.Message)}", ex));
+                return Result<List<string>, RimMindError>.Err(RimMindErrors.RemoteBackendFailed($"QueryNpcMemoriesAsync failed: {LogSecretRedactor.ForLog(ex.Message)}", ex));
             }
         }
 
         private static List<RimMind.Domain.Llm.ChatMessage> BuildEnvelopeMessages(RimMind.Domain.Llm.LlmRequestEnvelope envelope)
         {
             return envelope.Messages ?? new List<RimMind.Domain.Llm.ChatMessage>();
-        }
-
-        internal static List<Player2MessageDto> BuildEnvelopePlayer2Messages(RimMind.Domain.Llm.LlmRequestEnvelope envelope)
-        {
-            var openAiMessages = OpenAI.OpenAIRequestSerializer.BuildMessages(envelope, mergeConsecutivePlainRoles: true);
-            var messages = new List<Player2MessageDto>(openAiMessages.Count);
-            for (int i = 0; i < openAiMessages.Count; i++)
-            {
-                var m = openAiMessages[i];
-                messages.Add(new Player2MessageDto
-                {
-                    Role = m.role,
-                    Content = m.content ?? "",
-                    ReasoningContent = m.reasoning_content,
-                    ToolCallId = m.tool_call_id,
-                    ToolCalls = m.tool_calls?.Select(tc => new Player2ToolCallDto
-                    {
-                        Id = tc.Id,
-                        Type = tc.Type,
-                        Function = tc.Function == null ? null : new Player2ToolCallFunctionDto
-                        {
-                            Name = tc.Function.Name,
-                            Arguments = tc.Function.Arguments,
-                        },
-                    }).ToList(),
-                });
-            }
-            return messages;
         }
 
         private async Task<(string text, long statusCode)> PostAsync(string url, string jsonBody, CancellationToken ct = default)

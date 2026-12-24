@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -43,3 +44,6 @@ jobs:
 
       - name: Run Architecture Tests
         run: dotnet test ArchTests/RimMindCore.ArchTests.csproj --configuration Release --verbosity normal
+
+  doc-hygiene:
+    uses: RimWorld-RimMind-Mod/Workflows/.github/workflows/doc-hygiene.yml@main

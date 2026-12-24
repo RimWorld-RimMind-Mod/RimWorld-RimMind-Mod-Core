@@ -9,8 +9,7 @@
   <a href="https://rimworldgame.com/"><img src="https://img.shields.io/badge/RimWorld-1.6%20%7C%201.7-brightgreen.svg" alt="RimWorld 1.6 | 1.7"></a>
   <a href="https://github.com/pardeike/Harmony"><img src="https://img.shields.io/badge/Harmony-2.x%20%7C%203.x-blue.svg" alt="Harmony 2.x | 3.x"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-4.8%20%7C%2010.0%20%7C%20C%23%2010-purple.svg" alt="C# 10 / .NET 4.8 | 10.0"></a>
-  <a href="#"><img src="https://img.shields.io/badge/架构契约测试-通过-success.svg" alt="架构测试"></a>
-  <a href="#"><img src="https://img.shields.io/badge/单元与集成测试-通过-success.svg" alt="单元与集成测试"></a>
+  <a href="https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Core/actions/workflows/pr-review.yml"><img src="https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Core/actions/workflows/pr-review.yml/badge.svg" alt="CI 与架构门禁"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/开源协议-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
@@ -22,7 +21,7 @@
 
 ## 📖 模块概览
 
-**RimMind-Core** 为整个 RimMind 模组套件提供底层 AI 基础设施、整洁架构运行时（`Domain` / `Application` / `Infrastructure` / `Presentation`）与公共契约边界（`RimMindAPI`）。所有玩法子模组（`Actions`、`Advisor`、`Dialogue`、`Memory`、`Personality`、`Storyteller`、桥接模组与 `Extension-ModelService`）均严格且仅依赖 `RimMind-Core` 的公开公共 API。
+**RimMind-Core** 为整个 RimMind 模组套件提供底层 AI 基础设施、整洁架构运行时（`Domain` / `Application` / `Infrastructure` / `Presentation`）与公共契约边界（`RimMindAPI`）。所有玩法子模组（`Actions`、`Advisor`、`Dialogue`、`Memory`、`Personality`、`Storyteller`、桥接模组 `Bridges` 与 `Extension-ModelService`）均严格且仅依赖 `RimMind-Core` 的公开公共 API。
 
 ### 核心特性
 - **4-Zone KV-Cache 深度前缀优化**：将不变的世界观与工具规则（Zone 1）及稳定档案（Zone 2）固定在前缀，将滚动历史（Zone 3）与易变状态尾段（Zone 4）隔离在报文末尾，配合显式比例/Token 单位分离的 `ContextBudgetLimit` 与半衰期衰减调度器。
@@ -108,9 +107,9 @@ flowchart TD
 | **模型名称** | `gpt-4o-mini` | 目标大语言模型标识符（如 `gpt-4o-mini`、`deepseek-chat`、本地 Ollama 模型等） |
 | **智能体自治策略** | 按领域分级 | 独立配置六大领域（`EmergencySurvival`/`ResourceMarking`/`WorktableBills`/`BlueprintPlacement`/`HighRiskOperations`/`WorkPriorityModification`）的自治级别（`Disabled`/`RequireApproval`/`FullAutonomous`） |
 | **最大并发请求数** | `3` | 同时发送给大模型的请求上限（1~10） |
-| **请求超时** | `120秒` | 等待 AI 响应的最大超时时限（10~300秒） |
-| **请求悬浮窗** | `开启` | 屏幕右下角实时显示请求处理状态与迷你胶囊 |
-| **详细调试日志** | `关闭` | 输出完整报文跟踪日志至 `Player.log` |
+| **请求超时** | `120s` | 等待 AI 响应的最大超时时限（10s~300s） |
+| **请求悬浮窗** | `Enabled` | 屏幕右下角实时显示请求处理状态与迷你胶囊（默认开启） |
+| **详细调试日志** | `Disabled` | 输出完整报文跟踪日志至 `Player.log`（默认关闭） |
 
 ---
 

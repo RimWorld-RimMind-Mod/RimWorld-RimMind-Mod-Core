@@ -4,9 +4,9 @@ using System.Reflection;
 using Newtonsoft.Json.Linq;
 using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Application.Features.Bridges;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.Llm;
 using RimMind.Infrastructure.Services.Clients.OpenAI;
-using RimMind.Infrastructure.Services.Clients.Shared;
 using RimMind.Testing;
 using Xunit;
 
@@ -15,7 +15,7 @@ namespace RimMind.Tests.Contracts
     public sealed class P3WireAndBridgeKitContracts
     {
         [Fact]
-        public void OpenAIRequestSerializer_parses_responses_and_redacts_secrets_with_LogSanitizer()
+        public void OpenAIRequestSerializer_parses_responses_and_redacts_secrets_with_LogSecretRedactor()
         {
             ContractCaseRunner.Run(
                 ("ParseResponse extracts tool calls, cached tokens, and reasoning content", () =>
@@ -62,7 +62,7 @@ namespace RimMind.Tests.Contracts
                     Assert.Equal(string.Empty, truncatedResult.Value.Content);
                     Assert.Equal("partial", truncatedResult.Value.ReasoningContent);
                 }),
-                ("ParseResponse redacts provider error payloads and LogSanitizer.ForMessageWithSecret masks custom node secrets", () =>
+                ("ParseResponse redacts provider error payloads and LogSecretRedactor.ForMessageWithSecret masks custom node secrets", () =>
                 {
                     const string errRaw =
                         "{\"error\":{\"message\":\"Auth failed for sk-proj-1234567890abcdef and Bearer secretToken99\"}}";
@@ -71,7 +71,7 @@ namespace RimMind.Tests.Contracts
                     Assert.DoesNotContain("sk-proj-1234567890abcdef", errResult.Error.Message);
                     Assert.DoesNotContain("secretToken99", errResult.Error.Message);
 
-                    string customMasked = LogSanitizer.ForMessageWithSecret(
+                    string customMasked = LogSecretRedactor.ForMessageWithSecret(
                         "Gateway rejected token gw_custom_key_77 and Bearer abcdefgh with payload " + new string('z', 400),
                         "gw_custom_key_77",
                         maxLength: 80);

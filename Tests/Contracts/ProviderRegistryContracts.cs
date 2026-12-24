@@ -122,6 +122,25 @@ namespace RimMind.Tests.Contracts
             Assert.Equal("126", registry.GetProviderData("profile", new object()).Value);
         }
 
+        private sealed class PublicSettingsClientFactory : RimMind.Application.Common.Interfaces.Client.AIClientFactoryBase
+        {
+            public RimMind.Application.Common.Interfaces.Client.IAIClientSettings? CapturedSettings { get; private set; }
+            public override string OwnerModId => "test_mod";
+            public override string ProviderId => "test_public_provider";
+            public override bool RequiresApiKey => true;
+            public override string DisplayLabel => "Test Public Provider";
+            public override string? DefaultEndpoint => "https://api.public.test/v1";
+            public override string? DefaultModelName => "public-model";
+            public override int OrderWeight => 55;
+
+            public override RimMind.Application.Common.Interfaces.Client.IAIClient Create(
+                RimMind.Application.Common.Interfaces.Client.IAIClientSettings settings)
+            {
+                CapturedSettings = settings;
+                return null!;
+            }
+        }
+
         private sealed class TestClientFactory : RimMind.Application.Common.Interfaces.Client.IAIClientFactory
         {
             public string Id => "test_provider";
@@ -186,6 +205,13 @@ namespace RimMind.Tests.Contracts
             Assert.Equal("test-model", factory.DefaultModelName);
             Assert.Equal(42, factory.OrderWeight);
             Assert.True(factory.VisibleInMenu);
+
+            var publicFactory = new PublicSettingsClientFactory();
+            Assert.Equal("test_public_provider", publicFactory.Id);
+            Assert.True(publicFactory.VisibleInMenu);
+            RimMind.Application.Common.Interfaces.Client.IAIClientFactory asLegacy = publicFactory;
+            Assert.Null(asLegacy.Create(null!));
+            Assert.Null(publicFactory.CapturedSettings);
         }
     }
 }

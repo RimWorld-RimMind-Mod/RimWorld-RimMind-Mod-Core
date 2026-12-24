@@ -4,9 +4,9 @@ using System.Threading.Tasks;
 using RimMind.Application.Common.Interfaces.Client;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Application.Common.Models.Client;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.Llm;
 using RimMind.Domain.ValueObjects;
-using RimMind.Infrastructure.Services.Clients.Shared;
 using RimMind.Presentation.Api;
 using RimMind.Presentation.Runtime.Services;
 using RimMind.Presentation.UI;
@@ -195,7 +195,7 @@ namespace RimMind.Infrastructure.UI.DebugCenter
                     else
                     {
                         string codeStr = result.Error != null ? ((int)result.Error.Code).ToString() : "FAIL";
-                        string errorMsg = LogSanitizer.ForLog(result.Error?.Message ?? "Unknown error");
+                        string errorMsg = LogSecretRedactor.ForLog(result.Error?.Message ?? "Unknown error");
                         RimMindAPI.MainThread.Post(() => PublishResult(
                             operation,
                             status: $"{codeStr} (FAIL)",
@@ -208,7 +208,7 @@ namespace RimMind.Infrastructure.UI.DebugCenter
                 }
                 catch (Exception ex)
                 {
-                    string safeError = LogSanitizer.ForLog(ex.Message);
+                    string safeError = LogSecretRedactor.ForLog(ex.Message);
                     RimMindAPI.MainThread.Post(() => PublishResult(
                         operation,
                         status: "ERROR",

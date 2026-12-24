@@ -26,7 +26,7 @@ namespace RimMind.Infrastructure.Services.Clients.Shared
         /// <item>Network failures (<see cref="HttpRequestException"/>, <see cref="IOException"/>) → <see cref="RimMindErrors.ClientTransient"/></item>
         /// <item>Other exceptions → <see cref="RimMindErrors.Internal"/> (or ClientTransient if <paramref name="useClientTransientForGeneric"/> is true)</item>
         /// </list>
-        /// Logged and returned messages are redacted and truncated (<see cref="LogSanitizer"/>).
+        /// Logged and returned messages are redacted and truncated (<see cref="LogSecretRedactor"/>).
         /// </summary>
         public static Result<LlmResponse, RimMindError> MapException(
             Exception ex,
@@ -54,7 +54,7 @@ namespace RimMind.Infrastructure.Services.Clients.Shared
 
             if (ex is TimeoutException)
             {
-                logSink?.LogFromBackground($"[RimMind-Core] {logPrefix} timed out ({requestId}): {LogSanitizer.ForLog(ex.Message)}", isWarning: true);
+                logSink?.LogFromBackground($"[RimMind-Core] {logPrefix} timed out ({requestId}): {LogSecretRedactor.ForLog(ex.Message)}", isWarning: true);
                 return Result<LlmResponse, RimMindError>.Err(
                     RimMindErrors.Timeout($"{clientName} {operationLabel} timed out ({requestId})"));
             }
@@ -73,7 +73,7 @@ namespace RimMind.Infrastructure.Services.Clients.Shared
                         : RimMindErrors.ClientPermanent(httpEx.Message, httpEx));
             }
 
-            string safeMessage = LogSanitizer.ForLog(ex.Message);
+            string safeMessage = LogSecretRedactor.ForLog(ex.Message);
             logSink?.LogFromBackground($"[RimMind-Core] {logPrefix} failed ({requestId}): {safeMessage}", isWarning: true);
 
             if (ex is HttpRequestException || ex is IOException || ex is System.Net.WebException || ex is System.Net.Sockets.SocketException)

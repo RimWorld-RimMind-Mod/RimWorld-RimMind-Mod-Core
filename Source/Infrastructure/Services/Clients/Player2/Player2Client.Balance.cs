@@ -6,6 +6,7 @@ using RimMind.Application.Common.Helpers;
 using RimMind.Application.Common.Interfaces;
 using RimMind.Application.Common.Interfaces.Internal;
 using RimMind.Application.Common.Models;
+using RimMind.Application.Features.Llm;
 using RimMind.Domain.ValueObjects;
 using Newtonsoft.Json;
 using RimWorld;
@@ -44,7 +45,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
             }
             catch (Exception ex)
             {
-                RimMindErrors.Warn($"[RimMind-Core] GetJoulesBalanceAsync failed: {Shared.LogSanitizer.ForLog(ex.Message)}");
+                RimMindErrors.Warn($"[RimMind-Core] GetJoulesBalanceAsync failed: {LogSecretRedactor.ForLog(ex.Message)}");
                 return -1f;
             }
         }
@@ -82,7 +83,7 @@ namespace RimMind.Infrastructure.Services.Clients.Player2
                 }
                 catch (Exception ex)
                 {
-                    RimMindErrors.Warn($"[RimMind-Core] RefreshJoulesBalance failed: {Shared.LogSanitizer.ForLog(ex.Message)}");
+                    RimMindErrors.Warn($"[RimMind-Core] RefreshJoulesBalance failed: {LogSecretRedactor.ForLog(ex.Message)}");
                 }
             });
         }

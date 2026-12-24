@@ -1,63 +1,42 @@
 # AGENTS.md — RimMind-Core
 
-RimMind 的运行时与公共 API 前置（跨模组规则见 `../AGENTS.md`）。Core 负责 LLM 请求、4-Zone 上下文、Agent、ToolCall、游戏事件总线、生命周期、设置和调试基础设施；其他模组只通过公开边界接入。
+RimMind 的运行时底座与公共 API 前置，负责 LLM 请求、4-Zone 上下文、Agent、ToolCall、游戏事件总线、生命周期、设置与调试中枢；所有下游模组仅经公开边界接入。
 
-## Start here
+## Navigation & Upward Check
 
-先按变更类型选择入口，不要从全仓搜索开始：
+- **Parent / Superproject Check**：涉及跨模组边界、发布或架构决策前，先运行 `git rev-parse --show-superproject-working-tree` 定位上层工作区，并阅读其 `AGENTS.md` 与 `docs/README.md`。
+- **模块入口**（按变更类型定位）：
+  - AI 请求：`Source/Application/Features/Requests/README.md`
+  - 上下文：`Source/Presentation/Context/README.md`、`Source/Application/Common/Models/Context/ContextBudgetLimit.cs`
+  - Agent 与自治分级：`Source/Presentation/Agent/PawnAgent.cs`、`Source/Domain/Agent/Policies/AgentAutonomyPolicy.cs`
+  - ToolCall 与渐进式帮助：`Source/Application/Features/Pipeline/Unified/ToolCallDispatchMiddleware.cs`、`Source/Application/Features/Tools/QueryToolHelpTool.cs`
+  - 主备容灾与 Provider 扩展：`Source/Application/Common/Models/Client/BackupEndpointNode.cs`、`Source/Application/Common/Interfaces/Client/IAIClientSettings.cs`、`Source/Presentation/Settings/IProviderSettingsDrawer.cs`
+  - 组合根与游戏事件：`Source/Presentation/Runtime/RimMindCompositionRoot.cs`、`Source/Presentation/Api/RimMindAPI.GameEvents.cs`
+  - 调试与可选夹具：`Source/Infrastructure/UI/DebugActions/README.md`、`Source/Infrastructure/UI/AgentFlow/README.md`、`DevHarness/RimMindDevHarness.csproj`
 
-- AI 请求：`Source/Application/Features/Requests/README.md`
-- 上下文：`Source/Presentation/Context/README.md`、`Source/Application/Common/Models/Context/ContextBudgetLimit.cs`
-- Agent：`Source/Presentation/Agent/PawnAgent.cs`
-- 自治分级治理：`Source/Domain/Agent/Policies/AgentAutonomyPolicy.cs`（`AutonomyDomain` / `AutonomyLevel`）
-- ToolCall 与渐进式帮助：`Source/Application/Features/Pipeline/Unified/ToolCallDispatchMiddleware.cs`、`Source/Application/Features/Tools/QueryToolHelpTool.cs`
-- 主备端点容灾与 Provider 扩展：`Source/Application/Common/Models/Client/BackupEndpointNode.cs`、`Source/Presentation/Settings/IProviderSettingsDrawer.cs`
-- 组合、生命周期与游戏事件：`Source/Presentation/Runtime/RimMindCompositionRoot.cs`、`Source/Presentation/Api/RimMindAPI.GameEvents.cs`
-- 游戏内调试与可选测试套：`Source/Infrastructure/UI/DebugActions/README.md`、`DevHarness/RimMindDevHarness.csproj`
-- Agent 流程实验室：`Source/Infrastructure/UI/AgentFlow/README.md`
-
-## Structure
+## Structure & Request Flow
 
 ```text
 Source/
-├── Domain/          纯模型、值对象和领域规则（0_RimMindDomain.dll）
-├── Application/     用例、端口、管线和调度（1_RimMindApplication.dll）
-├── Infrastructure/ 客户端、Mechanism、存储、Verse、Harmony 与 UI 实现（2_RimMindCore.dll）
-└── Presentation/   公共 API、组合根、运行时和游戏入口（2_RimMindCore.dll）
-DevHarness/          可选 QA/Playthrough/Showcase 开发测试程序集（不编入 2_RimMindCore.dll）
+├── Domain/          纯模型与领域规则（0_RimMindDomain.dll）
+├── Application/     用例、端口、管线与调度（1_RimMindApplication.dll）
+├── Infrastructure/ 客户端、Mechanism、存储、Verse、Harmony 与 UI（2_RimMindCore.dll）
+└── Presentation/   RimMindAPI、组合根与运行时入口（2_RimMindCore.dll）
+DevHarness/          可选 QA/Playthrough/Showcase 夹具（禁止编入 2_RimMindCore.dll）
 ```
 
-依赖方向是 Presentation/Infrastructure → Application → Domain。Domain 和 Application 不得引用 Verse、Unity 或 Harmony。
+- 依赖方向：`Presentation / Infrastructure -> Application -> Domain`；Domain 与 Application 严禁引用 Verse、Unity 或 Harmony。
+- 请求流：`RimMindAPI.Request -> IRequestSubmissionService -> IRequestQueue -> IPipeline<LlmRequestContext> -> IAIClient`；后台结果仅经 `RequestCompletionInbox` 或 `RimMindAPI.MainThread.Post` 回到主线程。
 
-## Main request flow
+## Public Boundary & Local Invariants
 
-```text
-RimMindAPI.Request → IRequestSubmissionService → RequestSubmissionService
-  → IRequestQueue / RequestQueue → IPipeline<LlmRequestContext> → IAIClient
-```
+- 下游模组仅依赖 `RimMindAPI`（`Request`/`Context`/`Tools`/`Autonomy`/`GameEvents`/`Providers`/`Agents`/`Memory`/`Ext`/`UI`）、`RimMindSubmodBase<TSettings>`、Domain 模型与公开 Application 契约（Provider 扩展优先继承 `AIClientFactoryBase` 并消费 `IAIClientSettings`）；禁止访问 `RimMind.Core.Internal`、`RimMindCoreMod.Settings` 或具体队列实现。
+- 游戏事件与 Comp 注入统一走 `RimMindAPI.GameEvents.Subscribe<T>` / `RegisterHumanlikeComp<T>`；Pawn 查询须经 `RimMindPawnLookup` 存活过滤；上下文场景覆盖经 `ContextProviderDef(..., targetScenario: ...)` 注册，不在 Core 硬编码下游场景或厂商逻辑。
+- 后台网络统一使用 `HttpClient`（禁止后台线程创建 `UnityWebRequest`）；断路器忽略取消与本地短接错误；翻译 Key 须经 `Translator.CanTranslate` 守卫并提供英文默认值；日志凭据经 `LogSecretRedactor` 脱敏。
+- `CoreGenericSeparationContracts` 与 `CrossModBoundaryContracts` 必须零豁免通过；Core 全部测试项目发现用例累计低于 1000。
+- `CLAUDE.md` 是指向 `AGENTS.md` 的 Git 符号链接，只编辑 `AGENTS.md`。
 
-后台结果只能通过 `RequestCompletionInbox` 回到主线程。稳定中间件位于 `Application/Features/Pipeline/Unified`，Provider 适配通过 `IProviderSettingsDrawer`、`IHttpRequestDecorator` 与 `IAIClientFactory` 扩展，不在通用 Core 写死具体厂商逻辑。
-
-## Public boundary
-
-子模组使用 `RimMind.Presentation.Api.RimMindAPI`（含 `Request`、`Context`、`Tools`、`Autonomy`、`GameEvents`、`Providers`、`Agent`、`Agents`、`Memory`、`Extensions`、`UI`）、`RimMindSubmodBase<TSettings>`、Domain 模型和公开 Application 契约。不要访问 `RimMind.Core.Internal`、`RimMindCoreMod.Settings`、组合根或具体队列实现。
-
-- **自治分级治理（`RimMindAPI.Autonomy`）**：按六大内置领域（`EmergencySurvival`、`ResourceMarking`、`WorktableBills`、`BlueprintPlacement`、`HighRiskOperations`、`WorkPriorityModification`，另支持自定义字符串域）与三档级别（`Disabled`、`RequireApproval`、`FullAutonomous`）结合 `ToolManifest.RiskLevel` 进行门控。
-- **游戏事件与 Comp 注入（`RimMindAPI.GameEvents`）**：Core 统一挂载高频 Harmony 钩子（`SkillRecord.Learn`、`AddHediff`、`IncidentWorker.TryExecute`、`Pawn.Kill`、`FloatMenuMakerMap.GetOptions`、`ThingDef.ResolveReferences`）；子模组通过 `RimMindAPI.GameEvents.Subscribe<T>` 与 `RimMindAPI.GameEvents.RegisterHumanlikeComp<T>(ownerModId)` 接入，不重复 patch 相同 RimWorld 入口。
-- **上下文优先级覆盖**：子模组使用 `ContextProviderDef(..., targetScenario: ...)` 注册场景级覆盖，不得在 Core 中硬编码下游场景白/黑名单；预算限制使用显式 `ContextBudgetLimit` 区分比例与绝对 Token。
-- **Pawn 存活守卫（`RimMindPawnLookup`）**：所有 Pawn 查询须经 `IsActiveSpawnedColonist` / `IsEligibleColonist` / `IsActiveColonyAnimal` 过滤，销毁时调用 `UncachePawn`。
-- **上下文快照与扩展边界**：统一经 `IContextBuilder.BuildSnapshotFromEnvelopeAsync` 构建；不在 Core 装配反思、日规划等下游占位实现。
-
-## Local invariants
-
-- AI 请求异步执行；后台网络请求统一使用 `HttpClient`（禁止后台线程创建 `UnityWebRequest`）；Verse/Unity 副作用仅在主线程发生。
-- 生命周期代际退役后旧回调不得产生副作用；扩展与 Provider 生命周期通过 `IExtension.Shutdown()` 统一清理。
-- 断路器（`CircuitBreakerMiddleware`）忽略取消与本地配置/短接错误，仅针对真实传输故障计数熔断。
-- 伪本地化防御：所有翻译 Key 调用前须经 `Translator.CanTranslate` 守卫并提供英文退化默认值。
-- API 密钥和玩家数据不得写入日志；`CoreGenericSeparationContracts` 与 `CrossModBoundaryContracts` 必须零豁免通过。
-- Core 全部测试项目累计少于 1000 个发现用例；测试覆盖真实行为、失败边界与并发隔离。
-
-## Smallest useful verification
+## Smallest Useful Verification
 
 ```bash
 dotnet test Tests/RimMindCore.Tests.csproj -c Release -m:2 /p:BuildInParallel=false
@@ -66,8 +45,8 @@ dotnet test IntegrationTests/RimMindCore.Integration.Tests.csproj -c Release -m:
 dotnet build Source/RimMindCore.csproj -c Release -m:2 /p:BuildInParallel=false
 ```
 
-## Do not
+## Do Not
 
-- 不在 Tick 中遍历全地图小人或直接发起网络请求；不用 `Task.Run` 包装 Verse/Unity 调用。
-- 不将 QA/Playthrough/Showcase 夹具编入 `2_RimMindCore.dll`，也不在 `ArchTests` 中加路径豁免。
-- 不硬编码 UI 中文（使用 Keyed XML）；不宣称未执行的游戏中 E2E 已通过。
+- 不在 Tick 中全图遍历小人或发起同步网络请求；不用 `Task.Run` 包装 Verse/Unity 副作用。
+- 不将 `DevHarness/` 夹具编入 `2_RimMindCore.dll`，也不在 `ArchTests` 添加路径豁免。
+- 不硬编码 UI 中文（使用 Keyed XML）；不宣称未执行的实机 E2E 已通过。
