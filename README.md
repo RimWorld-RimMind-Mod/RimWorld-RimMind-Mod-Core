@@ -9,8 +9,7 @@
   <a href="https://rimworldgame.com/"><img src="https://img.shields.io/badge/RimWorld-1.6%20%7C%201.7-brightgreen.svg" alt="RimWorld 1.6 | 1.7"></a>
   <a href="https://github.com/pardeike/Harmony"><img src="https://img.shields.io/badge/Harmony-2.x%20%7C%203.x-blue.svg" alt="Harmony 2.x | 3.x"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-4.8%20%7C%2010.0%20%7C%20C%23%2010-purple.svg" alt="C# 10 / .NET 4.8 | 10.0"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Architecture%20Tests-Passing-success.svg" alt="Architecture Tests"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Unit%20%26%20Integration%20Tests-Passing-success.svg" alt="Unit & Integration Tests"></a>
+  <a href="https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Core/actions/workflows/pr-review.yml"><img src="https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Core/actions/workflows/pr-review.yml/badge.svg" alt="CI & Architecture Gate"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
@@ -31,7 +30,7 @@
 - **Native ToolCall Registry & Progressive Schema Discovery (`query_tool_help`)**: Type-safe tool contracts with on-demand `QueryToolHelpTool` schema inspection, minimizing baseline prompt token footprint while eliminating markdown formatting errors.
 - **Primary + Backup Endpoint Failover & Priority Request Queue**: Thread-safe background HTTP/JSON dispatching with `BackupEndpointNode` automatic failover on HTTP 429/5xx, transport-aware `CircuitBreakerMiddleware`, and main-thread `RequestCompletionInbox` callback marshaling.
 - **Pawn Liveness & Lifecycle Guard (`RimMindPawnLookup`)**: Thread-safe pawn lookup and cache eviction (`IsActiveSpawnedColonist`, `IsEligibleColonist`, `IsActiveColonyAnimal`, `UncachePawn`) preventing ghost requests on dead, off-map, or imprisoned pawns.
-- **F8 Central Debug & Inspection Hub**: In-game control station for live latency ping tests, queue flush/pause controls, autonomy policy tuning, and raw colonist context inspections.
+- **F8 Central Debug & Inspection Hub**: Press `F8` anytime to open the in-game control station for live latency ping tests, queue flush/pause controls, autonomy policy tuning, and raw colonist context inspections.
 
 ---
 
